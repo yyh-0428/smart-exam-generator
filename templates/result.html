@@ -6,7 +6,7 @@
     <title>答题结果 - 智能高考组卷网</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -15,18 +15,100 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
                     },
                 },
             },
         }
     </script>
     <style>
+        /* Page load animation */
+        @keyframes page-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        body { animation: page-fade-in 0.5s ease-out; }
+
+        /* Particle/starfield background */
+        @keyframes particle-float-1 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            25% { transform: translate(30px, -40px) scale(1.2); opacity: 0.7; }
+            50% { transform: translate(-20px, -80px) scale(0.8); opacity: 0.3; }
+            75% { transform: translate(40px, -30px) scale(1.1); opacity: 0.6; }
+        }
+        @keyframes particle-float-2 {
+            0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.3; }
+            33% { transform: translate(-40px, -50px) scale(1.3); opacity: 0.6; }
+            66% { transform: translate(30px, -70px) scale(0.9); opacity: 0.4; }
+        }
+        @keyframes particle-float-3 {
+            0%, 100% { transform: translate(0, 0); opacity: 0.5; }
+            50% { transform: translate(50px, -60px); opacity: 0.2; }
+        }
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle-1 { width: 3px; height: 3px; background: rgba(139,92,246,0.5); top: 15%; left: 10%; animation: particle-float-1 12s ease-in-out infinite; }
+        .particle-2 { width: 2px; height: 2px; background: rgba(59,130,246,0.5); top: 25%; left: 30%; animation: particle-float-2 15s ease-in-out 1s infinite; }
+        .particle-3 { width: 4px; height: 4px; background: rgba(236,72,153,0.3); top: 40%; left: 50%; animation: particle-float-3 10s ease-in-out 2s infinite; }
+        .particle-4 { width: 2px; height: 2px; background: rgba(34,211,238,0.4); top: 60%; left: 70%; animation: particle-float-1 14s ease-in-out 3s infinite; }
+        .particle-5 { width: 3px; height: 3px; background: rgba(139,92,246,0.4); top: 75%; left: 20%; animation: particle-float-2 11s ease-in-out 0.5s infinite; }
+        .particle-6 { width: 2px; height: 2px; background: rgba(59,130,246,0.3); top: 10%; left: 80%; animation: particle-float-3 13s ease-in-out 4s infinite; }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.015;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Glass card with gradient border */
+        .glass-card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 50%, rgba(139,92,246,0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .glass-card:hover::before { opacity: 1; }
+        .glass-card:hover {
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 8px 32px rgba(139,92,246,0.08);
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        /* Score circle animation */
         @keyframes score-fill {
             from { stroke-dashoffset: 339.292; }
         }
         .score-ring-animated {
             animation: score-fill 1.5s ease-out forwards;
         }
+
+        /* Fade in up animation */
         @keyframes fade-in-up {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -38,32 +120,176 @@
         .animate-delay-200 { animation-delay: 0.2s; opacity: 0; }
         .animate-delay-300 { animation-delay: 0.3s; opacity: 0; }
         .animate-delay-400 { animation-delay: 0.4s; opacity: 0; }
+
+        /* Score ring glow */
+        .score-glow {
+            filter: drop-shadow(0 0 12px rgba(139,92,246,0.4));
+        }
+
+        /* Confetti effect for high scores */
+        @keyframes confetti-fall-1 {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+        @keyframes confetti-fall-2 {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(-540deg); opacity: 0; }
+        }
+        @keyframes confetti-fall-3 {
+            0% { transform: translateY(-100vh) rotate(0deg) scale(1); opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(100vh) rotate(360deg) scale(0.5); opacity: 0; }
+        }
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0;
+        }
+        .confetti.active {
+            opacity: 1;
+        }
+        .confetti-1 { background: #f472b6; border-radius: 50%; animation: confetti-fall-1 3s linear forwards; left: 10%; animation-delay: 0s; }
+        .confetti-2 { background: #60a5fa; width: 8px; height: 14px; border-radius: 2px; animation: confetti-fall-2 3.5s linear forwards; left: 20%; animation-delay: 0.2s; }
+        .confetti-3 { background: #fbbf24; border-radius: 50%; animation: confetti-fall-3 2.8s linear forwards; left: 30%; animation-delay: 0.4s; }
+        .confetti-4 { background: #34d399; width: 12px; height: 8px; border-radius: 2px; animation: confetti-fall-1 3.2s linear forwards; left: 40%; animation-delay: 0.1s; }
+        .confetti-5 { background: #a78bfa; border-radius: 50%; animation: confetti-fall-2 3.6s linear forwards; left: 50%; animation-delay: 0.3s; }
+        .confetti-6 { background: #f87171; width: 6px; height: 12px; border-radius: 2px; animation: confetti-fall-3 3.1s linear forwards; left: 60%; animation-delay: 0.5s; }
+        .confetti-7 { background: #2dd4bf; border-radius: 50%; animation: confetti-fall-1 3.4s linear forwards; left: 70%; animation-delay: 0.15s; }
+        .confetti-8 { background: #fb923c; width: 10px; height: 6px; border-radius: 2px; animation: confetti-fall-2 2.9s linear forwards; left: 80%; animation-delay: 0.35s; }
+        .confetti-9 { background: #818cf8; border-radius: 50%; animation: confetti-fall-3 3.3s linear forwards; left: 90%; animation-delay: 0.25s; }
+        .confetti-10 { background: #e879f9; width: 8px; height: 8px; border-radius: 50%; animation: confetti-fall-1 3.7s linear forwards; left: 15%; animation-delay: 0.45s; }
+        .confetti-11 { background: #38bdf8; width: 12px; height: 6px; border-radius: 2px; animation: confetti-fall-2 3.0s linear forwards; left: 35%; animation-delay: 0.55s; }
+        .confetti-12 { background: #fde047; border-radius: 50%; animation: confetti-fall-3 3.5s linear forwards; left: 55%; animation-delay: 0.1s; }
+        .confetti-13 { background: #4ade80; width: 6px; height: 10px; border-radius: 2px; animation: confetti-fall-1 2.7s linear forwards; left: 75%; animation-delay: 0.3s; }
+        .confetti-14 { background: #c084fc; border-radius: 50%; animation: confetti-fall-2 3.8s linear forwards; left: 45%; animation-delay: 0.5s; }
+        .confetti-15 { background: #fb7185; width: 10px; height: 6px; border-radius: 2px; animation: confetti-fall-3 3.2s linear forwards; left: 65%; animation-delay: 0.2s; }
+        .confetti-16 { background: #22d3ee; border-radius: 50%; animation: confetti-fall-1 3.6s linear forwards; left: 85%; animation-delay: 0.4s; }
+
+        /* Button micro-interactions */
+        .btn-primary {
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .btn-primary:hover {
+            transform: scale(1.02) translateY(-1px);
+            box-shadow: 0 12px 40px rgba(139,92,246,0.3);
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-ghost {
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .btn-ghost:hover {
+            transform: scale(1.02) translateY(-1px);
+        }
+
+        /* Navigation active indicator */
+        .nav-link {
+            position: relative;
+            transition: color 0.2s;
+        }
+        .nav-link.active { color: white; font-weight: 500; }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 1px;
+        }
+
+        /* Text gradient for display headings */
+        .text-gradient-display {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Mobile hamburger */
+        .hamburger-line { transition: all 0.3s; transform-origin: center; }
+        .hamburger-open .hamburger-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+        .hamburger-open .hamburger-line:nth-child(2) { opacity: 0; }
+        .hamburger-open .hamburger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+        .mobile-menu { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); max-height: 0; overflow: hidden; opacity: 0; }
+        .mobile-menu.open { max-height: 300px; opacity: 1; }
+
+        /* Wrong question expand animation */
+        .wrong-detail-enter {
+            animation: fade-in-up 0.3s ease-out forwards;
+        }
     </style>
 </head>
-<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased" style="background: linear-gradient(180deg, #0a0a1a 0%, #0f0f23 50%, #0a0a1a 100%);">
+
+    <!-- Animated Particles -->
+    <div class="particle particle-1"></div>
+    <div class="particle particle-2"></div>
+    <div class="particle particle-3"></div>
+    <div class="particle particle-4"></div>
+    <div class="particle particle-5"></div>
+    <div class="particle particle-6"></div>
+
+    <!-- Confetti container (hidden by default, shown for high scores) -->
+    <div id="confettiContainer" class="hidden">
+        <div class="confetti confetti-1 active"></div>
+        <div class="confetti confetti-2 active"></div>
+        <div class="confetti confetti-3 active"></div>
+        <div class="confetti confetti-4 active"></div>
+        <div class="confetti confetti-5 active"></div>
+        <div class="confetti confetti-6 active"></div>
+        <div class="confetti confetti-7 active"></div>
+        <div class="confetti confetti-8 active"></div>
+        <div class="confetti confetti-9 active"></div>
+        <div class="confetti confetti-10 active"></div>
+        <div class="confetti confetti-11 active"></div>
+        <div class="confetti confetti-12 active"></div>
+        <div class="confetti confetti-13 active"></div>
+        <div class="confetti confetti-14 active"></div>
+        <div class="confetti confetti-15 active"></div>
+        <div class="confetti confetti-16 active"></div>
+    </div>
 
     <!-- Navigation -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <a href="/" class="font-display text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent tracking-wider">
                 智能高考组卷网
             </a>
-            <div class="flex gap-6 text-sm">
-                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
-                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
-                <a href="/challenge" class="text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
-                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            <!-- Desktop nav -->
+            <div class="hidden sm:flex gap-6 text-sm">
+                <a href="/" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
+                <a href="/history" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            </div>
+            <!-- Mobile hamburger -->
+            <button id="menuToggle" class="sm:hidden flex flex-col gap-1.5 p-2" onclick="toggleMenu()">
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+            </button>
+        </div>
+        <div id="mobileMenu" class="mobile-menu sm:hidden bg-gray-950/95 backdrop-blur-xl border-b border-white/5">
+            <div class="px-4 py-4 flex flex-col gap-3">
+                <a href="/" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">考试</a>
+                <a href="/challenge" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">挑战</a>
+                <a href="/history" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">记录</a>
             </div>
         </div>
     </nav>
 
-    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-3xl mx-auto">
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-3xl mx-auto relative z-10">
 
         <!-- Score Card -->
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 sm:p-10 mb-6 animate-fade-in-up">
+        <div class="glass-card rounded-2xl p-8 sm:p-10 mb-6 animate-fade-in-up">
             <div class="flex flex-col sm:flex-row items-center gap-8">
-                <!-- Score Circle -->
-                <div class="relative flex-shrink-0">
+                <!-- Score Circle with glow -->
+                <div class="relative flex-shrink-0 score-glow">
                     <svg class="w-36 h-36 sm:w-40 sm:h-40 transform -rotate-90" viewBox="0 0 120 120">
                         <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
                         <circle id="scoreCircle" cx="60" cy="60" r="54" fill="none" stroke="url(#scoreGradient)" stroke-width="10"
@@ -72,26 +298,29 @@
                         <defs>
                             <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#3b82f6"/>
-                                <stop offset="100%" stop-color="#8b5cf6"/>
+                                <stop offset="50%" stop-color="#8b5cf6"/>
+                                <stop offset="100%" stop-color="#ec4899"/>
                             </linearGradient>
                         </defs>
                     </svg>
                     <div class="absolute inset-0 flex flex-col items-center justify-center">
-                        <span class="text-3xl sm:text-4xl font-bold text-white" id="scorePercentage">0%</span>
+                        <span class="font-display text-3xl sm:text-4xl font-bold text-white" id="scorePercentage">0%</span>
                     </div>
                 </div>
 
                 <!-- Score Details -->
                 <div class="flex-1 text-center sm:text-left">
-                    <h1 class="text-2xl sm:text-3xl font-bold mb-2">答题报告</h1>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold mb-2 tracking-wide">
+                        <span class="text-gradient-display">答题报告</span>
+                    </h1>
                     <p class="text-gray-400 mb-6">以下是你的本次考试成绩</p>
                     <div class="grid grid-cols-3 gap-4">
                         <div>
-                            <div class="text-2xl font-bold text-green-400" id="correctCount">0</div>
+                            <div class="text-2xl font-bold text-emerald-400" id="correctCount">0</div>
                             <div class="text-xs text-gray-500 mt-1">正确</div>
                         </div>
                         <div>
-                            <div class="text-2xl font-bold text-red-400" id="wrongCount">0</div>
+                            <div class="text-2xl font-bold text-rose-400" id="wrongCount">0</div>
                             <div class="text-xs text-gray-500 mt-1">错误</div>
                         </div>
                         <div>
@@ -109,7 +338,7 @@
         </div>
 
         <!-- Suggestions -->
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-100">
+        <div class="glass-card rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-100">
             <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
                 <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
                 学习建议
@@ -118,9 +347,9 @@
         </div>
 
         <!-- Wrong Questions -->
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-200">
+        <div class="glass-card rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-200">
             <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 错题解析
             </h2>
             <div id="wrongQuestions" class="space-y-3"></div>
@@ -128,15 +357,15 @@
 
         <!-- Action Buttons -->
         <div class="flex flex-col sm:flex-row gap-3 justify-center animate-fade-in-up animate-delay-300">
-            <a href="/" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm font-medium">
+            <a href="/" class="btn-ghost inline-flex items-center justify-center gap-2 px-8 py-3 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 text-sm font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                 返回首页
             </a>
-            <a href="/exam" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 text-sm">
+            <a href="/exam" class="btn-primary inline-flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white font-semibold shadow-lg shadow-purple-500/20 text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                 再来一次
             </a>
-            <a href="/history" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm font-medium">
+            <a href="/history" class="btn-ghost inline-flex items-center justify-center gap-2 px-8 py-3 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 text-sm font-medium">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                 学习记录
             </a>
@@ -145,6 +374,13 @@
     </main>
 
     <script>
+        function toggleMenu() {
+            var btn = document.getElementById('menuToggle');
+            var menu = document.getElementById('mobileMenu');
+            btn.classList.toggle('hamburger-open');
+            menu.classList.toggle('open');
+        }
+
         function initResult() {
             var result = JSON.parse(localStorage.getItem('examResult') || 'null');
 
@@ -170,16 +406,18 @@
             var gradeBadge = document.getElementById('gradeBadge');
             if (pct >= 90) {
                 gradeBadge.textContent = '优秀';
-                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-500/20 text-green-400';
+                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-emerald-500/20 text-emerald-400';
+                // Show confetti for high scores
+                document.getElementById('confettiContainer').classList.remove('hidden');
             } else if (pct >= 75) {
                 gradeBadge.textContent = '良好';
                 gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-blue-500/20 text-blue-400';
             } else if (pct >= 60) {
                 gradeBadge.textContent = '及格';
-                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-yellow-500/20 text-yellow-400';
+                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-amber-500/20 text-amber-400';
             } else {
                 gradeBadge.textContent = '加油';
-                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-red-500/20 text-red-400';
+                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-rose-500/20 text-rose-400';
             }
 
             renderSuggestions(result);
@@ -216,7 +454,7 @@
             var container = document.getElementById('suggestions');
             container.innerHTML = suggestions.map(function(s) {
                 return '<div class="flex items-start gap-3 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">' +
-                    '<svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' +
+                    '<svg class="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' +
                     '<span class="text-blue-300 text-sm leading-relaxed">' + s + '</span>' +
                     '</div>';
             }).join('');
@@ -228,8 +466,8 @@
             if (wrongQuestions.length === 0) {
                 container.innerHTML =
                     '<div class="text-center py-10">' +
-                    '<div class="text-4xl mb-3">🎉</div>' +
-                    '<p class="text-green-400 text-lg font-medium">太棒了！全部做对！</p>' +
+                    '<div class="text-4xl mb-3">&#127881;</div>' +
+                    '<p class="text-emerald-400 text-lg font-medium">太棒了！全部做对！</p>' +
                     '</div>';
                 return;
             }
@@ -240,18 +478,18 @@
                 return '<div class="bg-white/[0.03] border border-white/5 rounded-xl overflow-hidden">' +
                     '<div class="flex items-center justify-between p-4 cursor-pointer hover:bg-white/[0.03] transition-all" onclick="toggleWrong(' + index + ')">' +
                     '  <div class="flex items-center gap-3">' +
-                    '    <span class="w-6 h-6 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-xs font-bold">' + (index + 1) + '</span>' +
+                    '    <span class="w-7 h-7 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs font-bold">' + (index + 1) + '</span>' +
                     '    <span class="text-sm text-gray-300 line-clamp-1">' + (q.text || '题目信息缺失') + '</span>' +
                     '  </div>' +
                     '  <svg id="wrong-icon-' + index + '" class="w-5 h-5 text-gray-500 transition-transform duration-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
                     '</div>' +
-                    '<div id="wrong-detail-' + index + '" class="hidden px-4 pb-4">' +
-                    '  <div class="text-gray-200 text-sm leading-relaxed mb-4 pl-9">' + (q.text || '') + '</div>' +
-                    '  <div class="flex flex-wrap gap-4 mb-3 pl-9">' +
-                    '    <span class="inline-flex items-center gap-1.5 text-sm"><span class="w-2 h-2 rounded-full bg-red-400"></span><span class="text-gray-500">你的答案：</span><span class="text-red-400">' + (item.user_answer || '未作答') + '</span></span>' +
-                    '    <span class="inline-flex items-center gap-1.5 text-sm"><span class="w-2 h-2 rounded-full bg-green-400"></span><span class="text-gray-500">正确答案：</span><span class="text-green-400">' + (item.correct_answer || '-') + '</span></span>' +
+                    '<div id="wrong-detail-' + index + '" class="hidden px-4 pb-4 wrong-detail-enter">' +
+                    '  <div class="text-gray-200 text-sm leading-relaxed mb-4 pl-10">' + (q.text || '') + '</div>' +
+                    '  <div class="flex flex-wrap gap-4 mb-3 pl-10">' +
+                    '    <span class="inline-flex items-center gap-1.5 text-sm"><span class="w-2 h-2 rounded-full bg-rose-400"></span><span class="text-gray-500">你的答案：</span><span class="text-rose-400">' + (item.user_answer || '未作答') + '</span></span>' +
+                    '    <span class="inline-flex items-center gap-1.5 text-sm"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="text-gray-500">正确答案：</span><span class="text-emerald-400">' + (item.correct_answer || '-') + '</span></span>' +
                     '  </div>' +
-                    (q.analysis ? '  <div class="mt-3 p-3 bg-white/[0.03] rounded-lg pl-9"><p class="text-sm text-gray-400"><span class="text-gray-300 font-medium">解析：</span>' + q.analysis + '</p></div>' : '') +
+                    (q.analysis ? '  <div class="mt-3 p-3 bg-white/[0.03] rounded-lg pl-10"><p class="text-sm text-gray-400"><span class="text-gray-300 font-medium">解析：</span>' + q.analysis + '</p></div>' : '') +
                     '</div>' +
                     '</div>';
             }).join('');

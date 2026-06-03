@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: smart-exam-generator
+    runtime: python
+    buildCommand: pip install -r requirements.txt && python expand_math.py && python expand_science.py
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.11.0

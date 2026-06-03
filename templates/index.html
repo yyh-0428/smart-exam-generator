@@ -6,7 +6,7 @@
     <title>智能高考组卷网 - AI提升学习能力</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -15,12 +15,124 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
                     },
                 },
             },
         }
     </script>
     <style>
+        /* Page load animation */
+        @keyframes page-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        body { animation: page-fade-in 0.5s ease-out; }
+
+        /* Particle/starfield background */
+        @keyframes particle-float-1 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            25% { transform: translate(30px, -40px) scale(1.2); opacity: 0.7; }
+            50% { transform: translate(-20px, -80px) scale(0.8); opacity: 0.3; }
+            75% { transform: translate(40px, -30px) scale(1.1); opacity: 0.6; }
+        }
+        @keyframes particle-float-2 {
+            0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.3; }
+            33% { transform: translate(-40px, -50px) scale(1.3); opacity: 0.6; }
+            66% { transform: translate(30px, -70px) scale(0.9); opacity: 0.4; }
+        }
+        @keyframes particle-float-3 {
+            0%, 100% { transform: translate(0, 0); opacity: 0.5; }
+            50% { transform: translate(50px, -60px); opacity: 0.2; }
+        }
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle-1 {
+            width: 3px; height: 3px;
+            background: rgba(139, 92, 246, 0.5);
+            top: 15%; left: 10%;
+            animation: particle-float-1 12s ease-in-out infinite;
+        }
+        .particle-2 {
+            width: 2px; height: 2px;
+            background: rgba(59, 130, 246, 0.5);
+            top: 25%; left: 30%;
+            animation: particle-float-2 15s ease-in-out 1s infinite;
+        }
+        .particle-3 {
+            width: 4px; height: 4px;
+            background: rgba(236, 72, 153, 0.3);
+            top: 40%; left: 50%;
+            animation: particle-float-3 10s ease-in-out 2s infinite;
+        }
+        .particle-4 {
+            width: 2px; height: 2px;
+            background: rgba(34, 211, 238, 0.4);
+            top: 60%; left: 70%;
+            animation: particle-float-1 14s ease-in-out 3s infinite;
+        }
+        .particle-5 {
+            width: 3px; height: 3px;
+            background: rgba(139, 92, 246, 0.4);
+            top: 75%; left: 20%;
+            animation: particle-float-2 11s ease-in-out 0.5s infinite;
+        }
+        .particle-6 {
+            width: 2px; height: 2px;
+            background: rgba(59, 130, 246, 0.3);
+            top: 10%; left: 80%;
+            animation: particle-float-3 13s ease-in-out 4s infinite;
+        }
+        .particle-7 {
+            width: 3px; height: 3px;
+            background: rgba(16, 185, 129, 0.4);
+            top: 85%; left: 45%;
+            animation: particle-float-1 16s ease-in-out 2s infinite;
+        }
+        .particle-8 {
+            width: 2px; height: 2px;
+            background: rgba(245, 158, 11, 0.3);
+            top: 50%; left: 90%;
+            animation: particle-float-2 12s ease-in-out 3.5s infinite;
+        }
+        .particle-9 {
+            width: 4px; height: 4px;
+            background: rgba(139, 92, 246, 0.2);
+            top: 30%; left: 60%;
+            animation: particle-float-3 18s ease-in-out 1s infinite;
+        }
+        .particle-10 {
+            width: 2px; height: 2px;
+            background: rgba(59, 130, 246, 0.3);
+            top: 70%; left: 5%;
+            animation: particle-float-1 10s ease-in-out 5s infinite;
+        }
+
+        /* Subtle noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.015;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Grid pattern overlay for hero */
+        .grid-pattern {
+            background-image:
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* Gradient shift animation */
         @keyframes gradient-shift {
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
@@ -29,6 +141,8 @@
             background-size: 300% 300%;
             animation: gradient-shift 10s ease infinite;
         }
+
+        /* Float animations */
         @keyframes float {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-20px); }
@@ -39,21 +153,163 @@
         .animate-float-delay {
             animation: float 6s ease-in-out 2s infinite;
         }
+
+        /* Glass card with gradient border */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 50%, rgba(139,92,246,0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .glass-card:hover::before {
+            opacity: 1;
+        }
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.07);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.08);
+            transform: translateY(-4px);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Button micro-interactions */
+        .btn-primary {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary:hover {
+            transform: scale(1.02) translateY(-1px);
+            box-shadow: 0 12px 40px rgba(139, 92, 246, 0.3);
+        }
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-ghost:hover {
+            transform: scale(1.02) translateY(-1px);
+        }
+
+        /* Navigation active indicator */
+        .nav-link {
+            position: relative;
+            transition: color 0.2s;
+        }
+        .nav-link.active {
+            color: white;
+            font-weight: 500;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 1px;
+        }
+
+        /* Text gradient for display headings */
+        .text-gradient-display {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Animated stat counter */
+        @keyframes count-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .stat-animate {
+            animation: count-pulse 0.4s ease-out;
+        }
+
+        /* Mobile hamburger */
+        .hamburger-line {
+            transition: all 0.3s;
+            transform-origin: center;
+        }
+        .hamburger-open .hamburger-line:nth-child(1) {
+            transform: translateY(6px) rotate(45deg);
+        }
+        .hamburger-open .hamburger-line:nth-child(2) {
+            opacity: 0;
+        }
+        .hamburger-open .hamburger-line:nth-child(3) {
+            transform: translateY(-6px) rotate(-45deg);
+        }
+        .mobile-menu {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+        }
+        .mobile-menu.open {
+            max-height: 300px;
+            opacity: 1;
+        }
     </style>
 </head>
-<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased" style="background: linear-gradient(180deg, #0a0a1a 0%, #0f0f23 50%, #0a0a1a 100%);">
+
+    <!-- Animated Particles -->
+    <div class="particle particle-1"></div>
+    <div class="particle particle-2"></div>
+    <div class="particle particle-3"></div>
+    <div class="particle particle-4"></div>
+    <div class="particle particle-5"></div>
+    <div class="particle particle-6"></div>
+    <div class="particle particle-7"></div>
+    <div class="particle particle-8"></div>
+    <div class="particle particle-9"></div>
+    <div class="particle particle-10"></div>
 
     <!-- Navigation -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <a href="/" class="font-display text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent tracking-wider">
                 智能高考组卷网
             </a>
-            <div class="flex gap-6 text-sm">
-                <a href="/" class="text-white font-medium">首页</a>
-                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
-                <a href="/challenge" class="text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
-                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            <!-- Desktop nav -->
+            <div class="hidden sm:flex gap-6 text-sm">
+                <a href="/" class="nav-link active text-white font-medium">首页</a>
+                <a href="/exam" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
+                <a href="/history" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            </div>
+            <!-- Mobile hamburger -->
+            <button id="menuToggle" class="sm:hidden flex flex-col gap-1.5 p-2" onclick="toggleMenu()">
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+            </button>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="mobile-menu sm:hidden bg-gray-950/95 backdrop-blur-xl border-b border-white/5">
+            <div class="px-4 py-4 flex flex-col gap-3">
+                <a href="/" class="text-white font-medium py-2 px-3 rounded-lg bg-white/5">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">考试</a>
+                <a href="/challenge" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">挑战</a>
+                <a href="/history" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">记录</a>
             </div>
         </div>
     </nav>
@@ -61,27 +317,29 @@
     <!-- Hero Section -->
     <section class="relative min-h-[75vh] flex items-center justify-center overflow-hidden pt-16">
         <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-pink-600/20 animate-gradient"></div>
+        <div class="absolute inset-0 grid-pattern"></div>
         <div class="absolute top-32 left-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl animate-float"></div>
         <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-float-delay"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/5 rounded-full blur-3xl"></div>
         <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
-            <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-white/5 border border-white/10 rounded-full text-sm text-gray-300 mb-8">
-                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-white/5 border border-white/10 rounded-full text-sm text-gray-300 mb-8 backdrop-blur-sm">
+                <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
                 AI 驱动的智能学习平台
             </div>
-            <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight">
-                <span class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <h1 class="font-display text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight tracking-wide">
+                <span class="text-gradient-display">
                     智能高考组卷网
                 </span>
             </h1>
             <p class="text-lg sm:text-xl md:text-2xl text-gray-300 mb-10 max-w-2xl mx-auto">
-                AI 驱动 · 真题重组 · 精准提升
+                AI 驱动 &middot; 真题重组 &middot; 精准提升
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="/exam" class="group inline-flex items-center justify-center gap-2 px-10 py-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-lg font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:-translate-y-1">
+                <a href="/exam" class="btn-primary group inline-flex items-center justify-center gap-2 px-10 py-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-lg font-semibold shadow-lg shadow-purple-500/20">
                     <span>开始考试</span>
                     <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
                 </a>
-                <a href="/history" class="inline-flex items-center justify-center gap-2 px-10 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-lg font-semibold hover:bg-white/10 hover:border-white/20 transition-all duration-300">
+                <a href="/history" class="btn-ghost inline-flex items-center justify-center gap-2 px-10 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-lg font-semibold hover:bg-white/10 hover:border-white/20">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                     <span>学习记录</span>
                 </a>
@@ -92,15 +350,15 @@
     <!-- Stats Section -->
     <section class="relative z-20 -mt-12 max-w-5xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center hover:bg-white/[0.08] hover:border-white/15 transition-all duration-300">
+            <div class="glass-card rounded-2xl p-6 text-center">
                 <div class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent" id="totalQuestions">0</div>
                 <div class="text-gray-400 mt-2 text-sm">题库总量</div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center hover:bg-white/[0.08] hover:border-white/15 transition-all duration-300">
+            <div class="glass-card rounded-2xl p-6 text-center">
                 <div class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent" id="totalExams">0</div>
                 <div class="text-gray-400 mt-2 text-sm">组卷次数</div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center hover:bg-white/[0.08] hover:border-white/15 transition-all duration-300">
+            <div class="glass-card rounded-2xl p-6 text-center">
                 <div class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">3+</div>
                 <div class="text-gray-400 mt-2 text-sm">学科覆盖</div>
             </div>
@@ -109,30 +367,32 @@
 
     <!-- Subject Cards -->
     <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
-        <h2 class="text-2xl sm:text-3xl font-bold text-center mb-3">选择学科</h2>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-center mb-3 tracking-wide">
+            <span class="text-gradient-display">选择学科</span>
+        </h2>
         <p class="text-gray-400 text-center mb-10">选择你想要练习的科目，开始智能组卷</p>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            <a href="/exam?subject=数学" class="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 hover:bg-white/[0.08] hover:border-blue-500/30 hover:-translate-y-1 transition-all duration-300">
-                <div class="text-5xl mb-4">📐</div>
+            <a href="/exam?subject=数学" class="group glass-card rounded-2xl p-8 hover:border-blue-500/30">
+                <div class="text-5xl mb-4">&#128202;</div>
                 <h3 class="text-xl font-semibold text-white mb-2 group-hover:text-blue-400 transition-colors">数学</h3>
-                <p class="text-gray-400 text-sm leading-relaxed">函数 · 几何 · 数列 · 导数 · 概率统计</p>
+                <p class="text-gray-400 text-sm leading-relaxed">函数 &middot; 几何 &middot; 数列 &middot; 导数 &middot; 概率统计</p>
             </a>
-            <a href="/exam?subject=物理" class="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 hover:bg-white/[0.08] hover:border-purple-500/30 hover:-translate-y-1 transition-all duration-300">
-                <div class="text-5xl mb-4">⚡</div>
+            <a href="/exam?subject=物理" class="group glass-card rounded-2xl p-8 hover:border-purple-500/30">
+                <div class="text-5xl mb-4">&#9889;</div>
                 <h3 class="text-xl font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">物理</h3>
-                <p class="text-gray-400 text-sm leading-relaxed">力学 · 电磁学 · 热学 · 光学 · 原子物理</p>
+                <p class="text-gray-400 text-sm leading-relaxed">力学 &middot; 电磁学 &middot; 热学 &middot; 光学 &middot; 原子物理</p>
             </a>
-            <a href="/exam?subject=化学" class="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 hover:bg-white/[0.08] hover:border-pink-500/30 hover:-translate-y-1 transition-all duration-300">
-                <div class="text-5xl mb-4">🧪</div>
+            <a href="/exam?subject=化学" class="group glass-card rounded-2xl p-8 hover:border-pink-500/30">
+                <div class="text-5xl mb-4">&#129514;</div>
                 <h3 class="text-xl font-semibold text-white mb-2 group-hover:text-pink-400 transition-colors">化学</h3>
-                <p class="text-gray-400 text-sm leading-relaxed">有机化学 · 无机化学 · 化学反应 · 电化学</p>
+                <p class="text-gray-400 text-sm leading-relaxed">有机化学 &middot; 无机化学 &middot; 化学反应 &middot; 电化学</p>
             </a>
         </div>
     </section>
 
     <!-- Challenge Mode -->
     <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-12">
-        <a href="/challenge" class="group block bg-gradient-to-br from-amber-500/10 via-red-500/10 to-pink-500/10 border border-amber-500/20 rounded-2xl p-8 hover:border-amber-500/40 hover:-translate-y-1 transition-all duration-300">
+        <a href="/challenge" class="group block bg-gradient-to-br from-amber-500/10 via-red-500/10 to-pink-500/10 border border-amber-500/20 rounded-2xl p-8 hover:border-amber-500/40 hover:-translate-y-1 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/10">
             <div class="flex flex-col sm:flex-row items-center gap-6">
                 <div class="text-6xl">&#127942;</div>
                 <div class="text-center sm:text-left">
@@ -151,10 +411,12 @@
 
     <!-- Features Section -->
     <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
-        <h2 class="text-2xl sm:text-3xl font-bold text-center mb-3">核心功能</h2>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-center mb-3 tracking-wide">
+            <span class="text-gradient-display">核心功能</span>
+        </h2>
         <p class="text-gray-400 text-center mb-10">全方位助力高考备考</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
+            <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
                 <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
                     <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
                 </div>
@@ -163,7 +425,7 @@
                     <p class="text-gray-400 text-sm">知识点均衡覆盖，难度科学配比</p>
                 </div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
+            <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
                 <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
                     <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                 </div>
@@ -172,16 +434,16 @@
                     <p class="text-gray-400 text-sm">全国各省市高考真题题库</p>
                 </div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
-                <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+            <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                 </div>
                 <div>
                     <h4 class="text-white font-semibold mb-1">学习分析</h4>
                     <p class="text-gray-400 text-sm">错题追踪，薄弱点精准定位</p>
                 </div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
+            <div class="glass-card rounded-2xl p-6 flex items-start gap-4">
                 <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center flex-shrink-0">
                     <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 </div>
@@ -196,12 +458,19 @@
     <!-- Footer -->
     <footer class="bg-gray-900/50 border-t border-white/5">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-center">
-            <p class="text-gray-500 text-sm">智能高考组卷网 · AI 驱动的智能学习平台</p>
-            <p class="text-gray-600 text-xs mt-2">基于历年高考真题 · 智能组卷 · 精准提升</p>
+            <p class="font-display text-gray-500 text-sm tracking-wider">智能高考组卷网 &middot; AI 驱动的智能学习平台</p>
+            <p class="text-gray-600 text-xs mt-2">基于历年高考真题 &middot; 智能组卷 &middot; 精准提升</p>
         </div>
     </footer>
 
     <script>
+        function toggleMenu() {
+            var btn = document.getElementById('menuToggle');
+            var menu = document.getElementById('mobileMenu');
+            btn.classList.toggle('hamburger-open');
+            menu.classList.toggle('open');
+        }
+
         function loadStats() {
             fetch('/api/stats')
                 .then(function(res) { return res.json(); })

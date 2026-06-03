@@ -986,12 +986,15 @@ def get_recommendation():
     rec = engine.recommend_next_exam(current_user.id)
     return jsonify(rec)
 
+# Initialize DB on import (for gunicorn)
+init_db()
+load_sample_questions()
+
 if __name__ == '__main__':
-    init_db()
-    load_sample_questions()
     print("=" * 60)
     print("智能高考组卷网系统启动成功！")
     print("访问地址: http://localhost:5005")
     print("=" * 60)
     debug = os.environ.get('FLASK_ENV') != 'production'
-    app.run(host='0.0.0.0', port=5005, debug=debug)
+    port = int(os.environ.get('PORT', 5005))
+    app.run(host='0.0.0.0', port=port, debug=debug)

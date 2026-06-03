@@ -6,7 +6,7 @@
     <title>学习记录 - 智能高考组卷网</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -15,63 +15,240 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
                     },
                 },
             },
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* Page load animation */
+        @keyframes page-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        body { animation: page-fade-in 0.5s ease-out; }
+
+        /* Particle/starfield background */
+        @keyframes particle-float-1 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            25% { transform: translate(30px, -40px) scale(1.2); opacity: 0.7; }
+            50% { transform: translate(-20px, -80px) scale(0.8); opacity: 0.3; }
+            75% { transform: translate(40px, -30px) scale(1.1); opacity: 0.6; }
+        }
+        @keyframes particle-float-2 {
+            0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.3; }
+            33% { transform: translate(-40px, -50px) scale(1.3); opacity: 0.6; }
+            66% { transform: translate(30px, -70px) scale(0.9); opacity: 0.4; }
+        }
+        @keyframes particle-float-3 {
+            0%, 100% { transform: translate(0, 0); opacity: 0.5; }
+            50% { transform: translate(50px, -60px); opacity: 0.2; }
+        }
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle-1 { width: 3px; height: 3px; background: rgba(139,92,246,0.5); top: 15%; left: 10%; animation: particle-float-1 12s ease-in-out infinite; }
+        .particle-2 { width: 2px; height: 2px; background: rgba(59,130,246,0.5); top: 25%; left: 30%; animation: particle-float-2 15s ease-in-out 1s infinite; }
+        .particle-3 { width: 4px; height: 4px; background: rgba(236,72,153,0.3); top: 40%; left: 50%; animation: particle-float-3 10s ease-in-out 2s infinite; }
+        .particle-4 { width: 2px; height: 2px; background: rgba(34,211,238,0.4); top: 60%; left: 70%; animation: particle-float-1 14s ease-in-out 3s infinite; }
+        .particle-5 { width: 3px; height: 3px; background: rgba(139,92,246,0.4); top: 75%; left: 20%; animation: particle-float-2 11s ease-in-out 0.5s infinite; }
+        .particle-6 { width: 2px; height: 2px; background: rgba(59,130,246,0.3); top: 10%; left: 80%; animation: particle-float-3 13s ease-in-out 4s infinite; }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.015;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Glass card with gradient border */
+        .glass-card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 50%, rgba(139,92,246,0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .glass-card:hover::before { opacity: 1; }
+        .glass-card:hover {
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 8px 32px rgba(139,92,246,0.08);
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        /* Stat counter animation */
+        @keyframes stat-count {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .stat-animate {
+            animation: stat-count 0.5s cubic-bezier(0.4,0,0.2,1) forwards;
+        }
+
+        /* Fade in up animation */
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fade-in-up 0.6s ease-out forwards;
+        }
+        .animate-delay-1 { animation-delay: 0.1s; opacity: 0; }
+        .animate-delay-2 { animation-delay: 0.2s; opacity: 0; }
+        .animate-delay-3 { animation-delay: 0.3s; opacity: 0; }
+
+        /* Record expand/collapse transition */
+        .record-detail {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
+            opacity: 0;
+        }
+        .record-detail.expanded {
+            max-height: 2000px;
+            opacity: 1;
+        }
+
+        /* Button micro-interactions */
+        .btn-primary {
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .btn-primary:hover {
+            transform: scale(1.02) translateY(-1px);
+            box-shadow: 0 12px 40px rgba(139,92,246,0.3);
+        }
+
+        /* Navigation active indicator */
+        .nav-link {
+            position: relative;
+            transition: color 0.2s;
+        }
+        .nav-link.active { color: white; font-weight: 500; }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 1px;
+        }
+
+        /* Text gradient for display headings */
+        .text-gradient-display {
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Mobile hamburger */
+        .hamburger-line { transition: all 0.3s; transform-origin: center; }
+        .hamburger-open .hamburger-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+        .hamburger-open .hamburger-line:nth-child(2) { opacity: 0; }
+        .hamburger-open .hamburger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+        .mobile-menu { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); max-height: 0; overflow: hidden; opacity: 0; }
+        .mobile-menu.open { max-height: 300px; opacity: 1; }
+    </style>
 </head>
-<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased" style="background: linear-gradient(180deg, #0a0a1a 0%, #0f0f23 50%, #0a0a1a 100%);">
+
+    <!-- Animated Particles -->
+    <div class="particle particle-1"></div>
+    <div class="particle particle-2"></div>
+    <div class="particle particle-3"></div>
+    <div class="particle particle-4"></div>
+    <div class="particle particle-5"></div>
+    <div class="particle particle-6"></div>
 
     <!-- Navigation -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <a href="/" class="font-display text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent tracking-wider">
                 智能高考组卷网
             </a>
-            <div class="flex gap-6 text-sm">
-                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
-                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
-                <a href="/challenge" class="text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
-                <a href="/history" class="text-white font-medium">记录</a>
+            <!-- Desktop nav -->
+            <div class="hidden sm:flex gap-6 text-sm">
+                <a href="/" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
+                <a href="/history" class="nav-link active text-white font-medium">记录</a>
+            </div>
+            <!-- Mobile hamburger -->
+            <button id="menuToggle" class="sm:hidden flex flex-col gap-1.5 p-2" onclick="toggleMenu()">
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+            </button>
+        </div>
+        <div id="mobileMenu" class="mobile-menu sm:hidden bg-gray-950/95 backdrop-blur-xl border-b border-white/5">
+            <div class="px-4 py-4 flex flex-col gap-3">
+                <a href="/" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">考试</a>
+                <a href="/challenge" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">挑战</a>
+                <a href="/history" class="text-white font-medium py-2 px-3 rounded-lg bg-white/5">记录</a>
             </div>
         </div>
     </nav>
 
-    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto relative z-10">
 
         <!-- Header -->
-        <div class="text-center mb-10">
-            <h1 class="text-3xl sm:text-4xl font-bold mb-3">
-                <span class="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">学习记录</span>
+        <div class="text-center mb-10 animate-fade-in-up">
+            <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3 tracking-wide">
+                <span class="text-gradient-display">学习记录</span>
             </h1>
-            <p class="text-gray-400">成绩追踪 · 知识分析 · 精准提升</p>
+            <p class="text-gray-400">成绩追踪 &middot; 知识分析 &middot; 精准提升</p>
         </div>
 
         <!-- Overview Stats -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
-                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent" id="totalExams">0</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 animate-fade-in-up animate-delay-1">
+            <div class="glass-card rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent stat-animate" id="totalExams">0</div>
                 <div class="text-gray-500 text-xs mt-1.5">考试次数</div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
-                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent" id="avgScore">0%</div>
+            <div class="glass-card rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent stat-animate" id="avgScore">0%</div>
                 <div class="text-gray-500 text-xs mt-1.5">平均正确率</div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
-                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent" id="bestScore">0%</div>
+            <div class="glass-card rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent stat-animate" id="bestScore">0%</div>
                 <div class="text-gray-500 text-xs mt-1.5">最高正确率</div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
-                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent" id="totalWrong">0</div>
+            <div class="glass-card rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-rose-400 to-orange-400 bg-clip-text text-transparent stat-animate" id="totalWrong">0</div>
                 <div class="text-gray-500 text-xs mt-1.5">累计错题</div>
             </div>
         </div>
 
         <!-- Charts -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 animate-fade-in-up animate-delay-2">
+            <div class="glass-card rounded-2xl p-6">
                 <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
                     <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
                     成绩趋势
@@ -80,7 +257,7 @@
                     <canvas id="scoreTrendChart"></canvas>
                 </div>
             </div>
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <div class="glass-card rounded-2xl p-6">
                 <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
                     <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                     知识点分析
@@ -92,16 +269,16 @@
         </div>
 
         <!-- Wrong Stats -->
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6" id="wrongStatsSection">
+        <div class="glass-card rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-3" id="wrongStatsSection">
             <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
-                <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 高频错误知识点
             </h2>
             <div id="wrongStats" class="space-y-3"></div>
         </div>
 
         <!-- Suggestions -->
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6" id="suggestionsSection">
+        <div class="glass-card rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-3" id="suggestionsSection">
             <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
                 <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
                 学习建议
@@ -110,7 +287,7 @@
         </div>
 
         <!-- Exam Records -->
-        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+        <div class="glass-card rounded-2xl p-6 animate-fade-in-up animate-delay-3">
             <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                 考试记录
@@ -123,23 +300,30 @@
     <!-- Footer -->
     <footer class="bg-gray-900/50 border-t border-white/5">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center">
-            <p class="text-gray-500 text-sm">持续练习，精准提升，高考加油！</p>
+            <p class="font-display text-gray-500 text-sm tracking-wider">持续练习，精准提升，高考加油！</p>
         </div>
     </footer>
 
     <script>
+        function toggleMenu() {
+            var btn = document.getElementById('menuToggle');
+            var menu = document.getElementById('mobileMenu');
+            btn.classList.toggle('hamburger-open');
+            menu.classList.toggle('open');
+        }
+
         var historyData = [];
         var knowledgeStats = {};
 
-        // Set Chart.js dark defaults
+        // Set Chart.js dark defaults with enhanced styling
         Chart.defaults.color = '#6b7280';
         Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
 
         function getGrade(pct) {
-            if (pct >= 90) return { text: '优秀', cls: 'bg-green-500/20 text-green-400' };
+            if (pct >= 90) return { text: '优秀', cls: 'bg-emerald-500/20 text-emerald-400' };
             if (pct >= 75) return { text: '良好', cls: 'bg-blue-500/20 text-blue-400' };
-            if (pct >= 60) return { text: '及格', cls: 'bg-yellow-500/20 text-yellow-400' };
-            return { text: '加油', cls: 'bg-red-500/20 text-red-400' };
+            if (pct >= 60) return { text: '及格', cls: 'bg-amber-500/20 text-amber-400' };
+            return { text: '加油', cls: 'bg-rose-500/20 text-rose-400' };
         }
 
         function formatDate(dateStr) {
@@ -153,19 +337,36 @@
             return y + '-' + m + '-' + day + ' ' + h + ':' + min;
         }
 
+        function animateNumber(elementId, target, suffix, duration) {
+            var el = document.getElementById(elementId);
+            var start = null;
+            var from = 0;
+            var to = parseFloat(target);
+            function step(ts) {
+                if (!start) start = ts;
+                var progress = Math.min((ts - start) / duration, 1);
+                var eased = 1 - Math.pow(1 - progress, 3);
+                var current = from + (to - from) * eased;
+                el.textContent = (suffix === '%' ? current.toFixed(1) : Math.round(current)) + suffix;
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
         function renderOverview() {
             var total = historyData.length;
-            document.getElementById('totalExams').textContent = total;
+            animateNumber('totalExams', total, '', 800);
 
             if (total === 0) return;
 
-            var avgPct = (historyData.reduce(function(s, r) { return s + r.percentage; }, 0) / total).toFixed(1);
-            var bestPct = Math.max.apply(null, historyData.map(function(r) { return r.percentage; })).toFixed(1);
+            var avgPct = (historyData.reduce(function(s, r) { return s + r.percentage; }, 0) / total);
+            var bestPct = Math.max.apply(null, historyData.map(function(r) { return r.percentage; }));
             var totalWrong = historyData.reduce(function(s, r) { return s + (r.wrong_questions ? r.wrong_questions.length : 0); }, 0);
 
-            document.getElementById('avgScore').textContent = avgPct + '%';
-            document.getElementById('bestScore').textContent = bestPct + '%';
-            document.getElementById('totalWrong').textContent = totalWrong;
+            // Delayed animations for visual effect
+            setTimeout(function() { animateNumber('avgScore', avgPct, '%', 1000); }, 200);
+            setTimeout(function() { animateNumber('bestScore', bestPct, '%', 1000); }, 400);
+            setTimeout(function() { animateNumber('totalWrong', totalWrong, '', 800); }, 600);
         }
 
         function renderScoreTrend() {
@@ -195,10 +396,14 @@
                         fill: true,
                         tension: 0.4,
                         pointBackgroundColor: '#8b5cf6',
-                        pointBorderColor: '#1f1f2e',
-                        pointBorderWidth: 2,
-                        pointRadius: 4,
-                        pointHoverRadius: 6
+                        pointBorderColor: '#0f0f23',
+                        pointBorderWidth: 3,
+                        pointRadius: 5,
+                        pointHoverRadius: 8,
+                        pointHoverBackgroundColor: '#a78bfa',
+                        pointHoverBorderColor: '#fff',
+                        pointHoverBorderWidth: 2,
+                        borderWidth: 3
                     }]
                 },
                 options: {
@@ -206,26 +411,31 @@
                     maintainAspectRatio: false,
                     scales: {
                         x: {
-                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false },
                             ticks: { color: '#6b7280', font: { size: 11 } }
                         },
                         y: {
                             beginAtZero: true,
                             max: 100,
-                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false },
                             ticks: { color: '#6b7280', callback: function(v) { return v + '%'; }, font: { size: 11 } }
                         }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
                     },
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 15, 25, 0.9)',
-                            borderColor: 'rgba(255,255,255,0.1)',
+                            backgroundColor: 'rgba(15, 15, 25, 0.95)',
+                            borderColor: 'rgba(139,92,246,0.3)',
                             borderWidth: 1,
                             titleColor: '#e5e7eb',
                             bodyColor: '#9ca3af',
-                            padding: 12,
-                            cornerRadius: 8,
+                            padding: 14,
+                            cornerRadius: 12,
+                            displayColors: false,
                             callbacks: {
                                 label: function(context) { return '正确率: ' + context.parsed.y + '%'; }
                             }
@@ -272,10 +482,12 @@
                         borderColor: '#8b5cf6',
                         backgroundColor: 'rgba(139, 92, 246, 0.15)',
                         pointBackgroundColor: '#8b5cf6',
-                        pointBorderColor: '#1f1f2e',
-                        pointBorderWidth: 2,
+                        pointBorderColor: '#0f0f23',
+                        pointBorderWidth: 3,
                         pointRadius: 4,
-                        pointHoverRadius: 6
+                        pointHoverRadius: 7,
+                        pointHoverBackgroundColor: '#a78bfa',
+                        borderWidth: 2
                     }]
                 },
                 options: {
@@ -299,13 +511,14 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 15, 25, 0.9)',
-                            borderColor: 'rgba(255,255,255,0.1)',
+                            backgroundColor: 'rgba(15, 15, 25, 0.95)',
+                            borderColor: 'rgba(139,92,246,0.3)',
                             borderWidth: 1,
                             titleColor: '#e5e7eb',
                             bodyColor: '#9ca3af',
-                            padding: 12,
-                            cornerRadius: 8,
+                            padding: 14,
+                            cornerRadius: 12,
+                            displayColors: false,
                             callbacks: {
                                 label: function(context) { return '掌握程度: ' + context.parsed.r + '%'; }
                             }
@@ -330,14 +543,14 @@
             }
 
             var maxCount = entries[0][1];
-            container.innerHTML = entries.map(function(entry) {
+            container.innerHTML = entries.map(function(entry, idx) {
                 var kp = entry[0];
                 var count = entry[1];
                 var pct = Math.round(count / maxCount * 100);
-                return '<div class="flex items-center gap-3">' +
+                return '<div class="flex items-center gap-3" style="animation: fade-in-up 0.4s ease-out ' + (idx * 0.05) + 's forwards; opacity: 0;">' +
                     '<span class="text-sm text-gray-300 min-w-[80px] sm:min-w-[120px] truncate">' + kp + '</span>' +
-                    '<div class="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">' +
-                    '  <div class="h-full rounded-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-700" style="width: ' + pct + '%"></div>' +
+                    '<div class="flex-1 h-2.5 bg-white/5 rounded-full overflow-hidden">' +
+                    '  <div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-orange-500 transition-all duration-700" style="width: ' + pct + '%"></div>' +
                     '</div>' +
                     '<span class="text-xs text-gray-500 min-w-[40px] text-right">' + count + ' 次</span>' +
                     '</div>';
@@ -390,7 +603,7 @@
 
             container.innerHTML = suggestions.map(function(s) {
                 return '<div class="flex items-start gap-3 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">' +
-                    '<svg class="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' +
+                    '<svg class="w-4 h-4 text-cyan-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' +
                     '<span class="text-blue-300 text-sm leading-relaxed">' + s + '</span>' +
                     '</div>';
             }).join('');
@@ -402,9 +615,9 @@
             if (historyData.length === 0) {
                 container.innerHTML =
                     '<div class="text-center py-12">' +
-                    '<div class="text-4xl mb-3">📝</div>' +
+                    '<div class="text-4xl mb-3">&#128221;</div>' +
                     '<p class="text-gray-500 mb-3">暂无考试记录</p>' +
-                    '<a href="/exam" class="text-purple-400 hover:text-purple-300 text-sm font-medium transition-colors">去生成试卷 →</a>' +
+                    '<a href="/exam" class="text-purple-400 hover:text-purple-300 text-sm font-medium transition-colors">去生成试卷 &#8594;</a>' +
                     '</div>';
                 return;
             }
@@ -422,7 +635,7 @@
                     '  </div>' +
                     '  <svg id="record-icon-' + idx + '" class="w-5 h-5 text-gray-600 transition-transform duration-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
                     '</div>' +
-                    '<div id="record-detail-' + idx + '" class="hidden px-4 pb-4">' +
+                    '<div id="record-detail-' + idx + '" class="record-detail px-4 pb-4">' +
                     renderRecordWrongQuestions(record.wrong_questions) +
                     '</div>' +
                     '</div>';
@@ -431,15 +644,15 @@
 
         function renderRecordWrongQuestions(wrongQuestions) {
             if (!wrongQuestions || wrongQuestions.length === 0) {
-                return '<div class="text-center py-4 text-green-400 text-sm">全部答对，太棒了！</div>';
+                return '<div class="text-center py-4 text-emerald-400 text-sm">全部答对，太棒了！</div>';
             }
             return wrongQuestions.map(function(item, i) {
                 var q = item.question || {};
-                return '<div class="bg-red-500/5 border border-red-500/10 rounded-lg p-4 mb-2 last:mb-0">' +
-                    '<div class="text-sm text-gray-200 leading-relaxed mb-3"><span class="text-red-400 font-medium">错题 ' + (i + 1) + '：</span>' + (q.text || '题目信息缺失') + '</div>' +
+                return '<div class="bg-rose-500/5 border border-rose-500/10 rounded-lg p-4 mb-2 last:mb-0">' +
+                    '<div class="text-sm text-gray-200 leading-relaxed mb-3"><span class="text-rose-400 font-medium">错题 ' + (i + 1) + '：</span>' + (q.text || '题目信息缺失') + '</div>' +
                     '<div class="flex flex-wrap gap-4 mb-2 text-sm">' +
-                    '<span><span class="text-gray-500">你的答案：</span><span class="text-red-400">' + (item.user_answer || '未作答') + '</span></span>' +
-                    '<span><span class="text-gray-500">正确答案：</span><span class="text-green-400">' + (item.correct_answer || '-') + '</span></span>' +
+                    '<span><span class="text-gray-500">你的答案：</span><span class="text-rose-400">' + (item.user_answer || '未作答') + '</span></span>' +
+                    '<span><span class="text-gray-500">正确答案：</span><span class="text-emerald-400">' + (item.correct_answer || '-') + '</span></span>' +
                     '</div>' +
                     (q.analysis ? '<div class="mt-2 p-3 bg-white/[0.03] rounded-lg"><p class="text-xs text-gray-400"><span class="text-gray-300 font-medium">解析：</span>' + q.analysis + '</p></div>' : '') +
                     '</div>';
@@ -449,7 +662,7 @@
         function toggleRecord(idx) {
             var detail = document.getElementById('record-detail-' + idx);
             var icon = document.getElementById('record-icon-' + idx);
-            detail.classList.toggle('hidden');
+            detail.classList.toggle('expanded');
             icon.classList.toggle('rotate-180');
         }
 

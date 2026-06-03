@@ -6,7 +6,7 @@
     <title>挑战模式 - 智能高考组卷网</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -15,12 +15,92 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
                     },
                 },
             },
         }
     </script>
     <style>
+        /* Page load animation */
+        @keyframes page-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        body { animation: page-fade-in 0.5s ease-out; }
+
+        /* Particle/starfield background */
+        @keyframes particle-float-1 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+            25% { transform: translate(30px, -40px) scale(1.2); opacity: 0.7; }
+            50% { transform: translate(-20px, -80px) scale(0.8); opacity: 0.3; }
+            75% { transform: translate(40px, -30px) scale(1.1); opacity: 0.6; }
+        }
+        @keyframes particle-float-2 {
+            0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.3; }
+            33% { transform: translate(-40px, -50px) scale(1.3); opacity: 0.6; }
+            66% { transform: translate(30px, -70px) scale(0.9); opacity: 0.4; }
+        }
+        @keyframes particle-float-3 {
+            0%, 100% { transform: translate(0, 0); opacity: 0.5; }
+            50% { transform: translate(50px, -60px); opacity: 0.2; }
+        }
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .particle-1 { width: 3px; height: 3px; background: rgba(245,158,11,0.5); top: 15%; left: 10%; animation: particle-float-1 12s ease-in-out infinite; }
+        .particle-2 { width: 2px; height: 2px; background: rgba(239,68,68,0.5); top: 25%; left: 30%; animation: particle-float-2 15s ease-in-out 1s infinite; }
+        .particle-3 { width: 4px; height: 4px; background: rgba(236,72,153,0.3); top: 40%; left: 50%; animation: particle-float-3 10s ease-in-out 2s infinite; }
+        .particle-4 { width: 2px; height: 2px; background: rgba(34,211,238,0.4); top: 60%; left: 70%; animation: particle-float-1 14s ease-in-out 3s infinite; }
+        .particle-5 { width: 3px; height: 3px; background: rgba(245,158,11,0.4); top: 75%; left: 20%; animation: particle-float-2 11s ease-in-out 0.5s infinite; }
+        .particle-6 { width: 2px; height: 2px; background: rgba(239,68,68,0.3); top: 10%; left: 80%; animation: particle-float-3 13s ease-in-out 4s infinite; }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.015;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Glass card with gradient border */
+        .glass-card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.08);
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 50%, rgba(245,158,11,0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .glass-card:hover::before { opacity: 1; }
+        .glass-card:hover {
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 8px 32px rgba(245,158,11,0.06);
+            border-color: rgba(255,255,255,0.12);
+        }
+
+        /* Custom radio styling */
         input[type="radio"] {
             appearance: none;
             width: 1.25rem;
@@ -29,54 +109,177 @@
             border-radius: 50%;
             background: transparent;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
             flex-shrink: 0;
         }
         input[type="radio"]:checked {
-            border-color: #8b5cf6;
-            background: #8b5cf6;
-            box-shadow: inset 0 0 0 3px rgba(15, 15, 20, 1);
+            border-color: #f59e0b;
+            background: #f59e0b;
+            box-shadow: inset 0 0 0 3px rgba(15,15,20,1), 0 0 12px rgba(245,158,11,0.4);
+            transform: scale(1.1);
         }
         input[type="radio"]:hover {
-            border-color: rgba(139, 92, 246, 0.5);
+            border-color: rgba(245,158,11,0.5);
+        }
+
+        /* Option selection animation */
+        .option-label {
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .option-label:has(input:checked) {
+            background: rgba(245,158,11,0.15) !important;
+            border-color: rgba(245,158,11,0.4) !important;
+            transform: translateX(4px);
+        }
+        .option-label:hover {
+            transform: translateX(2px);
+        }
+
+        /* Animated progress bar */
+        @keyframes progress-shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .progress-animated {
+            background-size: 200% 100%;
+            animation: progress-shimmer 2s linear infinite;
+        }
+
+        /* Question number badge */
+        .q-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(245,158,11,0.3), rgba(239,68,68,0.3));
+            font-size: 13px;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+
+        /* Text gradient for display headings */
+        .text-gradient-challenge {
+            background: linear-gradient(135deg, #fbbf24, #f97316, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Button micro-interactions */
+        .btn-primary {
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .btn-primary:hover {
+            transform: scale(1.02) translateY(-1px);
+            box-shadow: 0 12px 40px rgba(245,158,11,0.3);
+        }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-ghost {
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+        }
+        .btn-ghost:hover {
+            transform: scale(1.02) translateY(-1px);
+        }
+
+        /* Navigation active indicator */
+        .nav-link {
+            position: relative;
+            transition: color 0.2s;
+        }
+        .nav-link.active { color: white; font-weight: 500; }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+            border-radius: 1px;
+        }
+
+        /* Mobile hamburger */
+        .hamburger-line { transition: all 0.3s; transform-origin: center; }
+        .hamburger-open .hamburger-line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+        .hamburger-open .hamburger-line:nth-child(2) { opacity: 0; }
+        .hamburger-open .hamburger-line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+        .mobile-menu { transition: all 0.3s cubic-bezier(0.4,0,0.2,1); max-height: 0; overflow: hidden; opacity: 0; }
+        .mobile-menu.open { max-height: 300px; opacity: 1; }
+
+        /* Challenge code glow */
+        .code-glow {
+            text-shadow: 0 0 20px rgba(245,158,11,0.5), 0 0 40px rgba(245,158,11,0.2);
+        }
+
+        /* Leaderboard row hover */
+        .leaderboard-row {
+            transition: all 0.2s;
+        }
+        .leaderboard-row:hover {
+            background: rgba(255,255,255,0.03);
         }
     </style>
 </head>
-<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased" style="background: linear-gradient(180deg, #0a0a1a 0%, #0f0f23 50%, #0a0a1a 100%);">
+
+    <!-- Animated Particles -->
+    <div class="particle particle-1"></div>
+    <div class="particle particle-2"></div>
+    <div class="particle particle-3"></div>
+    <div class="particle particle-4"></div>
+    <div class="particle particle-5"></div>
+    <div class="particle particle-6"></div>
 
     <!-- Navigation -->
     <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+            <a href="/" class="font-display text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent tracking-wider">
                 智能高考组卷网
             </a>
-            <div class="flex gap-6 text-sm">
-                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
-                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
-                <a href="/challenge" class="text-white font-medium">挑战</a>
-                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            <!-- Desktop nav -->
+            <div class="hidden sm:flex gap-6 text-sm">
+                <a href="/" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="nav-link active text-white font-medium">挑战</a>
+                <a href="/history" class="nav-link text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            </div>
+            <!-- Mobile hamburger -->
+            <button id="menuToggle" class="sm:hidden flex flex-col gap-1.5 p-2" onclick="toggleMenu()">
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+                <span class="hamburger-line block w-5 h-0.5 bg-gray-300 rounded"></span>
+            </button>
+        </div>
+        <div id="mobileMenu" class="mobile-menu sm:hidden bg-gray-950/95 backdrop-blur-xl border-b border-white/5">
+            <div class="px-4 py-4 flex flex-col gap-3">
+                <a href="/" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">考试</a>
+                <a href="/challenge" class="text-white font-medium py-2 px-3 rounded-lg bg-white/5">挑战</a>
+                <a href="/history" class="text-gray-400 hover:text-white py-2 px-3 rounded-lg hover:bg-white/5 transition-all">记录</a>
             </div>
         </div>
     </nav>
 
-    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-4xl mx-auto">
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-4xl mx-auto relative z-10">
 
         <!-- Lobby Section -->
         <div id="lobbySection">
             <div class="text-center mb-10">
-                <h1 class="text-3xl sm:text-4xl font-bold mb-3">
-                    <span class="bg-gradient-to-r from-amber-400 to-red-400 bg-clip-text text-transparent">挑战模式</span>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold mb-3 tracking-wide">
+                    <span class="text-gradient-challenge">挑战模式</span>
                 </h1>
                 <p class="text-gray-400">创建或加入挑战，与好友一决高下</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
                 <!-- Create Challenge -->
-                <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                <div class="glass-card rounded-2xl p-6">
                     <h3 class="text-lg font-semibold text-white mb-4">创建挑战</h3>
                     <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-300 mb-2">选择学科</label>
-                        <select id="createSubject" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all appearance-none cursor-pointer">
+                        <select id="createSubject" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition-all appearance-none cursor-pointer">
                             <option value="数学" class="bg-gray-900">数学</option>
                             <option value="物理" class="bg-gray-900">物理</option>
                             <option value="化学" class="bg-gray-900">化学</option>
@@ -84,27 +287,27 @@
                     </div>
                     <div class="mb-6">
                         <label class="block text-sm font-medium text-gray-300 mb-2">题目数量</label>
-                        <select id="createCount" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all appearance-none cursor-pointer">
+                        <select id="createCount" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition-all appearance-none cursor-pointer">
                             <option value="5" class="bg-gray-900">5 题</option>
                             <option value="10" class="bg-gray-900" selected>10 题</option>
                             <option value="15" class="bg-gray-900">15 题</option>
                             <option value="20" class="bg-gray-900">20 题</option>
                         </select>
                     </div>
-                    <button onclick="createChallenge()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-red-600 rounded-xl text-lg font-semibold hover:shadow-2xl hover:shadow-red-500/25 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
+                    <button onclick="createChallenge()" class="btn-primary w-full py-3 bg-gradient-to-r from-amber-500 to-red-600 rounded-xl text-lg font-semibold shadow-lg shadow-amber-500/20">
                         创建挑战
                     </button>
                 </div>
 
                 <!-- Join Challenge -->
-                <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                <div class="glass-card rounded-2xl p-6">
                     <h3 class="text-lg font-semibold text-white mb-4">加入挑战</h3>
                     <div class="mb-6">
                         <label class="block text-sm font-medium text-gray-300 mb-2">输入挑战码</label>
                         <input type="text" id="joinCode" maxlength="6" placeholder="例如: ABC123"
-                            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all text-sm uppercase tracking-widest text-center font-mono">
+                            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-600 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition-all text-sm uppercase tracking-widest text-center font-mono">
                     </div>
-                    <button onclick="joinChallenge()" class="w-full py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-lg font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
+                    <button onclick="joinChallenge()" class="btn-primary w-full py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-lg font-semibold shadow-lg shadow-purple-500/20">
                         加入挑战
                     </button>
                 </div>
@@ -112,17 +315,19 @@
 
             <!-- Share Code Display (after creating) -->
             <div id="shareSection" class="hidden mt-8 max-w-2xl mx-auto">
-                <div class="bg-gradient-to-br from-amber-500/10 to-red-500/10 border border-amber-500/20 rounded-2xl p-6 text-center">
+                <div class="bg-gradient-to-br from-amber-500/10 to-red-500/10 border border-amber-500/20 rounded-2xl p-6 text-center backdrop-blur-xl">
                     <p class="text-gray-300 mb-2">挑战已创建！分享以下挑战码给好友：</p>
-                    <div class="text-4xl font-bold font-mono tracking-[0.3em] text-amber-400 my-4" id="shareCode"></div>
+                    <div class="text-4xl font-bold font-mono tracking-[0.3em] text-amber-400 my-4 code-glow" id="shareCode"></div>
                     <p class="text-gray-500 text-sm mb-4">或分享此链接：</p>
                     <div class="bg-white/5 rounded-xl px-4 py-2 text-sm text-gray-300 font-mono break-all" id="shareLink"></div>
-                    <button onclick="copyShareLink()" class="mt-4 px-6 py-2 bg-white/10 rounded-lg text-sm text-gray-200 hover:bg-white/20 transition-all">
-                        复制链接
-                    </button>
-                    <button onclick="startChallengeFromCreate()" class="mt-4 ml-2 px-6 py-2 bg-gradient-to-r from-amber-500 to-red-600 rounded-lg text-sm font-semibold hover:shadow-lg transition-all">
-                        开始答题
-                    </button>
+                    <div class="mt-4 flex justify-center gap-3">
+                        <button onclick="copyShareLink()" class="btn-ghost px-6 py-2 bg-white/10 rounded-lg text-sm text-gray-200 hover:bg-white/20">
+                            复制链接
+                        </button>
+                        <button onclick="startChallengeFromCreate()" class="btn-primary px-6 py-2 bg-gradient-to-r from-amber-500 to-red-600 rounded-lg text-sm font-semibold shadow-lg shadow-amber-500/20">
+                            开始答题
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -130,7 +335,7 @@
         <!-- Exam Section -->
         <div id="examSection" class="hidden">
             <!-- Exam Header -->
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-6">
+            <div class="glass-card rounded-2xl p-5 mb-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-center gap-4">
                         <h2 class="text-lg font-semibold text-white" id="examSubject">-</h2>
@@ -141,13 +346,14 @@
                         <span class="text-sm text-gray-400 font-mono" id="timer">00:00</span>
                     </div>
                 </div>
+                <!-- Animated Progress Bar -->
                 <div class="mt-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs text-gray-500">答题进度</span>
                         <span class="text-xs text-gray-400" id="progressText">0/0</span>
                     </div>
-                    <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
-                        <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-red-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 rounded-full transition-all duration-500 progress-animated" style="width: 0%"></div>
                     </div>
                 </div>
             </div>
@@ -157,7 +363,7 @@
 
             <!-- Submit Footer -->
             <div class="mt-8 flex justify-center">
-                <button onclick="submitChallenge()" id="submitBtn" class="px-10 py-3 bg-gradient-to-r from-amber-500 to-red-600 rounded-xl text-white font-semibold hover:shadow-2xl hover:shadow-red-500/25 transition-all duration-300">
+                <button onclick="submitChallenge()" id="submitBtn" class="btn-primary px-10 py-3 bg-gradient-to-r from-amber-500 to-red-600 rounded-xl text-white font-semibold shadow-lg shadow-amber-500/20">
                     提交答卷
                 </button>
             </div>
@@ -166,13 +372,13 @@
         <!-- Leaderboard Section -->
         <div id="leaderboardSection" class="hidden">
             <div class="text-center mb-8">
-                <h2 class="text-2xl sm:text-3xl font-bold mb-2">
-                    <span class="bg-gradient-to-r from-amber-400 to-red-400 bg-clip-text text-transparent">挑战排行榜</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold mb-2 tracking-wide">
+                    <span class="text-gradient-challenge">挑战排行榜</span>
                 </h2>
                 <p class="text-gray-400" id="resultSummary"></p>
             </div>
 
-            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden max-w-2xl mx-auto">
+            <div class="glass-card rounded-2xl overflow-hidden max-w-2xl mx-auto">
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead>
@@ -192,10 +398,10 @@
             </div>
 
             <div class="mt-6 flex justify-center gap-3">
-                <button onclick="refreshLeaderboard()" class="px-6 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm">
+                <button onclick="refreshLeaderboard()" class="btn-ghost px-6 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 text-sm">
                     刷新排行榜
                 </button>
-                <button onclick="backToLobby()" class="px-6 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm">
+                <button onclick="backToLobby()" class="btn-ghost px-6 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 text-sm">
                     返回
                 </button>
             </div>
@@ -204,6 +410,13 @@
     </main>
 
     <script>
+        function toggleMenu() {
+            var btn = document.getElementById('menuToggle');
+            var menu = document.getElementById('mobileMenu');
+            btn.classList.toggle('hamburger-open');
+            menu.classList.toggle('open');
+        }
+
         var challengeData = null;
         var challengeId = null;
         var startTime = 0;
@@ -227,7 +440,6 @@
                         alert(data.error);
                         return;
                     }
-                    // Join this challenge
                     joinByCode(data.code);
                 })
                 .catch(function() {
@@ -253,7 +465,6 @@
                 challengeData = data;
                 challengeId = data.challenge_id;
 
-                // Show share section
                 document.getElementById('shareCode').textContent = data.code;
                 document.getElementById('shareLink').textContent = window.location.origin + '/challenge/' + data.challenge_id;
                 document.getElementById('shareSection').classList.remove('hidden');
@@ -326,16 +537,16 @@
 
             questions.forEach(function(q, index) {
                 var diffColors = {
-                    '简单': 'bg-green-500/20 text-green-400',
-                    '中等': 'bg-yellow-500/20 text-yellow-400',
-                    '困难': 'bg-red-500/20 text-red-400'
+                    '简单': 'bg-emerald-500/20 text-emerald-400',
+                    '中等': 'bg-amber-500/20 text-amber-400',
+                    '困难': 'bg-rose-500/20 text-rose-400'
                 };
                 var diffClass = diffColors[q.difficulty] || 'bg-gray-500/20 text-gray-400';
 
                 var html = '';
-                html += '<div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 sm:p-6">';
+                html += '<div class="glass-card rounded-2xl p-5 sm:p-6">';
                 html += '  <div class="flex flex-wrap items-center gap-2 mb-4">';
-                html += '    <span class="text-sm font-semibold text-amber-400">第 ' + (index + 1) + ' 题</span>';
+                html += '    <span class="q-badge">' + (index + 1) + '</span>';
                 html += '    <span class="px-2 py-0.5 rounded-full text-xs font-medium ' + diffClass + '">' + q.difficulty + '</span>';
                 html += '    <span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded-full text-xs">' + q.knowledge + '</span>';
                 html += '    <span class="px-2 py-0.5 bg-white/5 text-gray-500 rounded-full text-xs">' + q.year + ' ' + q.province + '</span>';
@@ -346,14 +557,14 @@
                     html += '<div class="space-y-2">';
                     q.options.forEach(function(opt) {
                         var letter = opt.charAt(0);
-                        html += '<label class="flex items-center gap-3 p-3 bg-white/[0.03] border border-white/5 rounded-xl cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all">';
+                        html += '<label class="option-label flex items-center gap-3 p-3 bg-white/[0.03] border border-white/5 rounded-xl cursor-pointer hover:bg-white/[0.06] hover:border-white/10">';
                         html += '  <input type="radio" name="q' + q.id + '" value="' + letter + '" onchange="updateProgress()">';
                         html += '  <span class="text-gray-200 text-sm">' + opt + '</span>';
                         html += '</label>';
                     });
                     html += '</div>';
                 } else {
-                    html += '<input type="text" name="q' + q.id + '" placeholder="请输入答案..." oninput="updateProgress()" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all text-sm">';
+                    html += '<input type="text" name="q' + q.id + '" placeholder="请输入答案..." oninput="updateProgress()" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-600 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none transition-all text-sm">';
                 }
 
                 html += '</div>';
@@ -477,14 +688,14 @@
 
                     data.leaderboard.forEach(function(entry) {
                         var tr = document.createElement('tr');
-                        tr.className = 'border-b border-white/5' + (entry.is_current_user ? ' bg-purple-500/10' : '');
+                        tr.className = 'leaderboard-row border-b border-white/5' + (entry.is_current_user ? ' bg-amber-500/10' : '');
 
                         var rankDisplay = entry.rank <= 3
                             ? '<span class="text-lg">' + trophyIcons[entry.rank] + '</span>'
                             : '<span class="text-gray-400">' + entry.rank + '</span>';
 
                         var userDisplay = entry.username
-                            + (entry.is_current_user ? ' <span class="text-xs text-purple-400">(你)</span>' : '');
+                            + (entry.is_current_user ? ' <span class="text-xs text-amber-400">(你)</span>' : '');
 
                         tr.innerHTML =
                             '<td class="px-6 py-4 text-center">' + rankDisplay + '</td>' +
