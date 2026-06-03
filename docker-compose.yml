@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    ports:
+      - "5005:5005"
+    volumes:
+      - ./data:/app/data  # Persist DB
+    environment:
+      - FLASK_ENV=production
+    restart: unless-stopped

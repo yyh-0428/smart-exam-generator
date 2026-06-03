@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 智能高考组卷网</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white">智能高考组卷网</h1>
+            <p class="text-gray-400 mt-2">AI驱动 · 真题重组 · 精准提升</p>
+        </div>
+
+        <div class="bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-2xl p-8 border border-gray-700/50">
+            <h2 class="text-2xl font-bold text-white text-center mb-6">用户注册</h2>
+
+            <div id="errorMsg" class="hidden mb-4 p-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-300 text-sm text-center"></div>
+
+            <form id="registerForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">用户名</label>
+                    <input type="text" id="username" name="username" required
+                           class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                           placeholder="请输入用户名（至少2个字符）">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">密码</label>
+                    <input type="password" id="password" name="password" required
+                           class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                           placeholder="请输入密码（至少6位）">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-300 mb-2">确认密码</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" required
+                           class="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                           placeholder="请再次输入密码">
+                </div>
+
+                <button type="submit" id="registerBtn"
+                        class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-gray-800">
+                    注 册
+                </button>
+            </form>
+
+            <p class="mt-6 text-center text-gray-400 text-sm">
+                已有账号？
+                <a href="/login" class="text-blue-400 hover:text-blue-300 font-medium transition">立即登录</a>
+            </p>
+        </div>
+
+        <p class="text-center mt-6">
+            <a href="/" class="text-gray-500 hover:text-gray-300 text-sm transition">返回首页</a>
+        </p>
+    </div>
+
+    <script>
+        const form = document.getElementById('registerForm');
+        const errorMsg = document.getElementById('errorMsg');
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            errorMsg.classList.add('hidden');
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!username || !password || !confirmPassword) {
+                showError('请填写所有字段');
+                return;
+            }
+            if (username.length < 2) {
+                showError('用户名长度至少为2个字符');
+                return;
+            }
+            if (password.length < 6) {
+                showError('密码长度至少为6位');
+                return;
+            }
+            if (password !== confirmPassword) {
+                showError('两次输入的密码不一致');
+                return;
+            }
+
+            try {
+                const resp = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password})
+                });
+                const data = await resp.json();
+
+                if (resp.ok) {
+                    window.location.href = '/';
+                } else {
+                    showError(data.error || '注册失败');
+                }
+            } catch (err) {
+                showError('网络错误，请稍后重试');
+            }
+        });
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>答题结果 - 智能高考组卷网</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        @keyframes score-fill {
+            from { stroke-dashoffset: 339.292; }
+        }
+        .score-ring-animated {
+            animation: score-fill 1.5s ease-out forwards;
+        }
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fade-in-up 0.6s ease-out forwards;
+        }
+        .animate-delay-100 { animation-delay: 0.1s; opacity: 0; }
+        .animate-delay-200 { animation-delay: 0.2s; opacity: 0; }
+        .animate-delay-300 { animation-delay: 0.3s; opacity: 0; }
+        .animate-delay-400 { animation-delay: 0.4s; opacity: 0; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                智能高考组卷网
+            </a>
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
+                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-3xl mx-auto">
+
+        <!-- Score Card -->
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 sm:p-10 mb-6 animate-fade-in-up">
+            <div class="flex flex-col sm:flex-row items-center gap-8">
+                <!-- Score Circle -->
+                <div class="relative flex-shrink-0">
+                    <svg class="w-36 h-36 sm:w-40 sm:h-40 transform -rotate-90" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/>
+                        <circle id="scoreCircle" cx="60" cy="60" r="54" fill="none" stroke="url(#scoreGradient)" stroke-width="10"
+                            stroke-dasharray="339.292" stroke-dashoffset="339.292" stroke-linecap="round"
+                            class="score-ring-animated"/>
+                        <defs>
+                            <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#3b82f6"/>
+                                <stop offset="100%" stop-color="#8b5cf6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                        <span class="text-3xl sm:text-4xl font-bold text-white" id="scorePercentage">0%</span>
+                    </div>
+                </div>
+
+                <!-- Score Details -->
+                <div class="flex-1 text-center sm:text-left">
+                    <h1 class="text-2xl sm:text-3xl font-bold mb-2">答题报告</h1>
+                    <p class="text-gray-400 mb-6">以下是你的本次考试成绩</p>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <div class="text-2xl font-bold text-green-400" id="correctCount">0</div>
+                            <div class="text-xs text-gray-500 mt-1">正确</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-red-400" id="wrongCount">0</div>
+                            <div class="text-xs text-gray-500 mt-1">错误</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl font-bold text-white" id="totalCount">0</div>
+                            <div class="text-xs text-gray-500 mt-1">总题数</div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium" id="gradeBadge">
+                            -
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-100">
+            <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                学习建议
+            </h2>
+            <div id="suggestions" class="space-y-3"></div>
+        </div>
+
+        <!-- Wrong Questions -->
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6 animate-fade-in-up animate-delay-200">
+            <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                错题解析
+            </h2>
+            <div id="wrongQuestions" class="space-y-3"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-center animate-fade-in-up animate-delay-300">
+            <a href="/" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm font-medium">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                返回首页
+            </a>
+            <a href="/exam" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 text-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                再来一次
+            </a>
+            <a href="/history" class="inline-flex items-center justify-center gap-2 px-8 py-3 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm font-medium">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                学习记录
+            </a>
+        </div>
+
+    </main>
+
+    <script>
+        function initResult() {
+            var result = JSON.parse(localStorage.getItem('examResult') || 'null');
+
+            if (!result || result.total === undefined) {
+                window.location.href = '/';
+                return;
+            }
+
+            // Score circle animation
+            var pct = result.percentage || 0;
+            var circumference = 339.292;
+            var offset = circumference * (1 - pct / 100);
+            var circle = document.getElementById('scoreCircle');
+            circle.style.strokeDashoffset = offset;
+
+            // Score text with count-up
+            animateNumber('scorePercentage', 0, Math.round(pct), '%', 1200);
+            document.getElementById('correctCount').textContent = result.score;
+            document.getElementById('wrongCount').textContent = result.total - result.score;
+            document.getElementById('totalCount').textContent = result.total;
+
+            // Grade badge
+            var gradeBadge = document.getElementById('gradeBadge');
+            if (pct >= 90) {
+                gradeBadge.textContent = '优秀';
+                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-green-500/20 text-green-400';
+            } else if (pct >= 75) {
+                gradeBadge.textContent = '良好';
+                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-blue-500/20 text-blue-400';
+            } else if (pct >= 60) {
+                gradeBadge.textContent = '及格';
+                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-yellow-500/20 text-yellow-400';
+            } else {
+                gradeBadge.textContent = '加油';
+                gradeBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-medium bg-red-500/20 text-red-400';
+            }
+
+            renderSuggestions(result);
+            renderWrongQuestions(result.wrong_questions || []);
+        }
+
+        function animateNumber(elementId, from, to, suffix, duration) {
+            var el = document.getElementById(elementId);
+            var start = null;
+            function step(ts) {
+                if (!start) start = ts;
+                var progress = Math.min((ts - start) / duration, 1);
+                var eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(from + (to - from) * eased) + suffix;
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function renderSuggestions(result) {
+            var suggestions = [];
+
+            if (result.percentage < 60) {
+                suggestions.push('建议回归基础知识点，先从简单题目开始练习');
+                suggestions.push('建立错题本，反复练习做错的题目');
+            } else if (result.percentage < 80) {
+                suggestions.push('针对薄弱知识点进行专项训练');
+                suggestions.push('注意审题细节，避免粗心错误');
+            } else {
+                suggestions.push('基础扎实，可以挑战更高难度的题目');
+                suggestions.push('保持做题手感，定期回顾巩固');
+            }
+
+            var container = document.getElementById('suggestions');
+            container.innerHTML = suggestions.map(function(s) {
+                return '<div class="flex items-start gap-3 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">' +
+                    '<svg class="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' +
+                    '<span class="text-blue-300 text-sm leading-relaxed">' + s + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderWrongQuestions(wrongQuestions) {
+            var container = document.getElementById('wrongQuestions');
+
+            if (wrongQuestions.length === 0) {
+                container.innerHTML =
+                    '<div class="text-center py-10">' +
+                    '<div class="text-4xl mb-3">🎉</div>' +
+                    '<p class="text-green-400 text-lg font-medium">太棒了！全部做对！</p>' +
+                    '</div>';
+                return;
+            }
+
+            container.innerHTML = wrongQuestions.map(function(item, index) {
+                var q = item.question || {};
+                var isOpen = false;
+                return '<div class="bg-white/[0.03] border border-white/5 rounded-xl overflow-hidden">' +
+                    '<div class="flex items-center justify-between p-4 cursor-pointer hover:bg-white/[0.03] transition-all" onclick="toggleWrong(' + index + ')">' +
+                    '  <div class="flex items-center gap-3">' +
+                    '    <span class="w-6 h-6 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center text-xs font-bold">' + (index + 1) + '</span>' +
+                    '    <span class="text-sm text-gray-300 line-clamp-1">' + (q.text || '题目信息缺失') + '</span>' +
+                    '  </div>' +
+                    '  <svg id="wrong-icon-' + index + '" class="w-5 h-5 text-gray-500 transition-transform duration-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
+                    '</div>' +
+                    '<div id="wrong-detail-' + index + '" class="hidden px-4 pb-4">' +
+                    '  <div class="text-gray-200 text-sm leading-relaxed mb-4 pl-9">' + (q.text || '') + '</div>' +
+                    '  <div class="flex flex-wrap gap-4 mb-3 pl-9">' +
+                    '    <span class="inline-flex items-center gap-1.5 text-sm"><span class="w-2 h-2 rounded-full bg-red-400"></span><span class="text-gray-500">你的答案：</span><span class="text-red-400">' + (item.user_answer || '未作答') + '</span></span>' +
+                    '    <span class="inline-flex items-center gap-1.5 text-sm"><span class="w-2 h-2 rounded-full bg-green-400"></span><span class="text-gray-500">正确答案：</span><span class="text-green-400">' + (item.correct_answer || '-') + '</span></span>' +
+                    '  </div>' +
+                    (q.analysis ? '  <div class="mt-3 p-3 bg-white/[0.03] rounded-lg pl-9"><p class="text-sm text-gray-400"><span class="text-gray-300 font-medium">解析：</span>' + q.analysis + '</p></div>' : '') +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function toggleWrong(index) {
+            var detail = document.getElementById('wrong-detail-' + index);
+            var icon = document.getElementById('wrong-icon-' + index);
+            detail.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initResult();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能高考组卷网 - AI提升学习能力</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .animate-gradient {
+            background-size: 300% 300%;
+            animation: gradient-shift 10s ease infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        .animate-float-delay {
+            animation: float 6s ease-in-out 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                智能高考组卷网
+            </a>
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="text-white font-medium">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
+                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-[75vh] flex items-center justify-center overflow-hidden pt-16">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-pink-600/20 animate-gradient"></div>
+        <div class="absolute top-32 left-10 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-float-delay"></div>
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-white/5 border border-white/10 rounded-full text-sm text-gray-300 mb-8">
+                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                AI 驱动的智能学习平台
+            </div>
+            <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                <span class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                    智能高考组卷网
+                </span>
+            </h1>
+            <p class="text-lg sm:text-xl md:text-2xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                AI 驱动 · 真题重组 · 精准提升
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="/exam" class="group inline-flex items-center justify-center gap-2 px-10 py-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl text-lg font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:-translate-y-1">
+                    <span>开始考试</span>
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                </a>
+                <a href="/history" class="inline-flex items-center justify-center gap-2 px-10 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl text-lg font-semibold hover:bg-white/10 hover:border-white/20 transition-all duration-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    <span>学习记录</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="relative z-20 -mt-12 max-w-5xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center hover:bg-white/[0.08] hover:border-white/15 transition-all duration-300">
+                <div class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent" id="totalQuestions">0</div>
+                <div class="text-gray-400 mt-2 text-sm">题库总量</div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center hover:bg-white/[0.08] hover:border-white/15 transition-all duration-300">
+                <div class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent" id="totalExams">0</div>
+                <div class="text-gray-400 mt-2 text-sm">组卷次数</div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 text-center hover:bg-white/[0.08] hover:border-white/15 transition-all duration-300">
+                <div class="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-amber-400 to-orange-400 bg-clip-text text-transparent">3+</div>
+                <div class="text-gray-400 mt-2 text-sm">学科覆盖</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Subject Cards -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+        <h2 class="text-2xl sm:text-3xl font-bold text-center mb-3">选择学科</h2>
+        <p class="text-gray-400 text-center mb-10">选择你想要练习的科目，开始智能组卷</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <a href="/exam?subject=数学" class="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 hover:bg-white/[0.08] hover:border-blue-500/30 hover:-translate-y-1 transition-all duration-300">
+                <div class="text-5xl mb-4">📐</div>
+                <h3 class="text-xl font-semibold text-white mb-2 group-hover:text-blue-400 transition-colors">数学</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">函数 · 几何 · 数列 · 导数 · 概率统计</p>
+            </a>
+            <a href="/exam?subject=物理" class="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 hover:bg-white/[0.08] hover:border-purple-500/30 hover:-translate-y-1 transition-all duration-300">
+                <div class="text-5xl mb-4">⚡</div>
+                <h3 class="text-xl font-semibold text-white mb-2 group-hover:text-purple-400 transition-colors">物理</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">力学 · 电磁学 · 热学 · 光学 · 原子物理</p>
+            </a>
+            <a href="/exam?subject=化学" class="group bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 hover:bg-white/[0.08] hover:border-pink-500/30 hover:-translate-y-1 transition-all duration-300">
+                <div class="text-5xl mb-4">🧪</div>
+                <h3 class="text-xl font-semibold text-white mb-2 group-hover:text-pink-400 transition-colors">化学</h3>
+                <p class="text-gray-400 text-sm leading-relaxed">有机化学 · 无机化学 · 化学反应 · 电化学</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- Challenge Mode -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-12">
+        <a href="/challenge" class="group block bg-gradient-to-br from-amber-500/10 via-red-500/10 to-pink-500/10 border border-amber-500/20 rounded-2xl p-8 hover:border-amber-500/40 hover:-translate-y-1 transition-all duration-300">
+            <div class="flex flex-col sm:flex-row items-center gap-6">
+                <div class="text-6xl">&#127942;</div>
+                <div class="text-center sm:text-left">
+                    <h3 class="text-2xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors">挑战模式</h3>
+                    <p class="text-gray-400">创建挑战码，邀请好友一起做同一套题，比拼分数和速度</p>
+                </div>
+                <div class="sm:ml-auto">
+                    <span class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-red-600 rounded-xl text-sm font-semibold group-hover:shadow-lg group-hover:shadow-red-500/25 transition-all">
+                        进入挑战
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </span>
+                </div>
+            </div>
+        </a>
+    </section>
+
+    <!-- Features Section -->
+    <section class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+        <h2 class="text-2xl sm:text-3xl font-bold text-center mb-3">核心功能</h2>
+        <p class="text-gray-400 text-center mb-10">全方位助力高考备考</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-1">AI 智能组卷</h4>
+                    <p class="text-gray-400 text-sm">知识点均衡覆盖，难度科学配比</p>
+                </div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-1">历年真题</h4>
+                    <p class="text-gray-400 text-sm">全国各省市高考真题题库</p>
+                </div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-1">学习分析</h4>
+                    <p class="text-gray-400 text-sm">错题追踪，薄弱点精准定位</p>
+                </div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 flex items-start gap-4 hover:bg-white/[0.08] transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-1">针对强化</h4>
+                    <p class="text-gray-400 text-sm">薄弱知识点专项练习</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900/50 border-t border-white/5">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-8 text-center">
+            <p class="text-gray-500 text-sm">智能高考组卷网 · AI 驱动的智能学习平台</p>
+            <p class="text-gray-600 text-xs mt-2">基于历年高考真题 · 智能组卷 · 精准提升</p>
+        </div>
+    </footer>
+
+    <script>
+        function loadStats() {
+            fetch('/api/stats')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    document.getElementById('totalQuestions').textContent = data.total_questions;
+                    document.getElementById('totalExams').textContent = data.total_exams;
+                })
+                .catch(function() {});
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStats();
+        });
+    </script>
+</body>
+</html>

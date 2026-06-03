@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线答题 - 智能高考组卷网</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        input[type="radio"] {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            border-color: #8b5cf6;
+            background: #8b5cf6;
+            box-shadow: inset 0 0 0 3px rgba(15, 15, 20, 1);
+        }
+        input[type="radio"]:hover {
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                智能高考组卷网
+            </a>
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="text-white font-medium">考试</a>
+                <a href="/challenge" class="text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
+                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-4xl mx-auto">
+
+        <!-- Config Panel -->
+        <div id="configPanel">
+            <div class="text-center mb-10">
+                <h1 class="text-3xl sm:text-4xl font-bold mb-3">
+                    <span class="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">智能模拟考试</span>
+                </h1>
+                <p class="text-gray-400">配置考试参数，AI 为你智能组卷</p>
+            </div>
+
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 sm:p-8 max-w-xl mx-auto">
+                <!-- Subject -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">选择学科</label>
+                    <select id="subjectSelect" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all appearance-none cursor-pointer">
+                        <option value="数学" class="bg-gray-900">📐 数学</option>
+                        <option value="物理" class="bg-gray-900">⚡ 物理</option>
+                        <option value="化学" class="bg-gray-900">🧪 化学</option>
+                    </select>
+                </div>
+
+                <!-- Mode -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">组卷模式</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="relative">
+                            <input type="radio" name="examMode" value="random" class="sr-only peer" checked>
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <div class="text-lg mb-1">🎲</div>
+                                <div class="text-sm font-medium text-white">随机</div>
+                                <div class="text-xs text-gray-500">随机抽题</div>
+                            </div>
+                        </label>
+                        <label class="relative">
+                            <input type="radio" name="examMode" value="balanced" class="sr-only peer">
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <div class="text-lg mb-1">⚖️</div>
+                                <div class="text-sm font-medium text-white">均衡</div>
+                                <div class="text-xs text-gray-500">知识点均衡</div>
+                            </div>
+                        </label>
+                        <label class="relative">
+                            <input type="radio" name="examMode" value="adaptive" class="sr-only peer">
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <div class="text-lg mb-1">🧠</div>
+                                <div class="text-sm font-medium text-white">自适应</div>
+                                <div class="text-xs text-gray-500">根据水平调整</div>
+                            </div>
+                        </label>
+                        <label class="relative">
+                            <input type="radio" name="examMode" value="weakness" class="sr-only peer">
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <div class="text-lg mb-1">🎯</div>
+                                <div class="text-sm font-medium text-white">薄弱点</div>
+                                <div class="text-xs text-gray-500">专攻弱项</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Question Count -->
+                <div class="mb-8">
+                    <label class="block text-sm font-medium text-gray-300 mb-2">题目数量</label>
+                    <div class="grid grid-cols-4 gap-3">
+                        <label class="relative">
+                            <input type="radio" name="questionCount" value="5" class="sr-only peer">
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <span class="text-sm font-medium text-white">5 题</span>
+                            </div>
+                        </label>
+                        <label class="relative">
+                            <input type="radio" name="questionCount" value="10" class="sr-only peer" checked>
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <span class="text-sm font-medium text-white">10 题</span>
+                            </div>
+                        </label>
+                        <label class="relative">
+                            <input type="radio" name="questionCount" value="15" class="sr-only peer">
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <span class="text-sm font-medium text-white">15 题</span>
+                            </div>
+                        </label>
+                        <label class="relative">
+                            <input type="radio" name="questionCount" value="20" class="sr-only peer">
+                            <div class="bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-center cursor-pointer peer-checked:border-purple-500 peer-checked:bg-purple-500/10 hover:bg-white/[0.08] transition-all">
+                                <span class="text-sm font-medium text-white">20 题</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Generate Button -->
+                <button id="generateBtn" onclick="generateExam()" class="w-full py-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-lg font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none">
+                    智能生成试卷
+                </button>
+
+                <!-- Loading -->
+                <div id="loading" class="hidden mt-6 text-center">
+                    <div class="inline-block w-8 h-8 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin"></div>
+                    <p class="text-gray-400 mt-3 text-sm">AI 正在智能组卷中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam Panel -->
+        <div id="examPanel" class="hidden">
+            <!-- Exam Header -->
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <h2 class="text-lg font-semibold text-white" id="examSubject">-</h2>
+                        <span class="text-sm text-gray-400" id="examCount">-</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm text-gray-400 font-mono" id="timer">00:00</span>
+                        <button onclick="resetExam()" class="text-sm text-gray-400 hover:text-white px-3 py-1.5 bg-white/5 rounded-lg hover:bg-white/10 transition-all">
+                            重新组卷
+                        </button>
+                    </div>
+                </div>
+                <!-- Progress Bar -->
+                <div class="mt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-gray-500">答题进度</span>
+                        <span class="text-xs text-gray-400" id="progressText">0/0</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questionsContainer" class="space-y-4"></div>
+
+            <!-- Submit Footer -->
+            <div class="mt-8 flex flex-col sm:flex-row gap-3 justify-between">
+                <button onclick="resetExam()" class="px-6 py-3 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm font-medium order-2 sm:order-1">
+                    返回配置
+                </button>
+                <button onclick="submitExam()" id="submitBtn" class="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-white font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 order-1 sm:order-2">
+                    提交答卷
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        var examData = null;
+        var startTime = 0;
+        var timerInterval = null;
+
+        function initExam() {
+            var urlParams = new URLSearchParams(window.location.search);
+            var preSubject = urlParams.get('subject');
+            if (preSubject) {
+                document.getElementById('subjectSelect').value = preSubject;
+            }
+        }
+
+        function getSelectedMode() {
+            var radios = document.querySelectorAll('input[name="examMode"]');
+            for (var i = 0; i < radios.length; i++) {
+                if (radios[i].checked) return radios[i].value;
+            }
+            return 'random';
+        }
+
+        function getSelectedCount() {
+            var radios = document.querySelectorAll('input[name="questionCount"]');
+            for (var i = 0; i < radios.length; i++) {
+                if (radios[i].checked) return radios[i].value;
+            }
+            return '10';
+        }
+
+        function generateExam() {
+            var subject = document.getElementById('subjectSelect').value;
+            var mode = getSelectedMode();
+            var numQuestions = getSelectedCount();
+
+            var loading = document.getElementById('loading');
+            var btn = document.getElementById('generateBtn');
+
+            loading.classList.remove('hidden');
+            btn.disabled = true;
+
+            fetch('/api/generate-exam', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subject: subject,
+                    difficulty: '全部',
+                    num_questions: numQuestions,
+                    mode: mode
+                })
+            })
+            .then(function(res) {
+                if (res.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+                return res.json();
+            })
+            .then(function(data) {
+                loading.classList.add('hidden');
+                btn.disabled = false;
+
+                if (!data || !data.questions || data.questions.length === 0) {
+                    alert('未找到符合条件的题目，请调整参数后重试');
+                    return;
+                }
+
+                examData = data;
+                startExam();
+            })
+            .catch(function(err) {
+                loading.classList.add('hidden');
+                btn.disabled = false;
+                alert('生成失败，请重试');
+            });
+        }
+
+        function startExam() {
+            document.getElementById('configPanel').classList.add('hidden');
+            document.getElementById('examPanel').classList.remove('hidden');
+
+            var subjectNames = { '数学': '📐 数学', '物理': '⚡ 物理', '化学': '🧪 化学' };
+            var firstSubject = examData.questions[0].subject;
+            document.getElementById('examSubject').textContent = subjectNames[firstSubject] || firstSubject;
+            document.getElementById('examCount').textContent = examData.questions.length + ' 道题';
+
+            renderQuestions();
+            startTimer();
+            updateProgress();
+        }
+
+        function renderQuestions() {
+            var container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            examData.questions.forEach(function(q, index) {
+                var diffColors = {
+                    '简单': 'bg-green-500/20 text-green-400',
+                    '中等': 'bg-yellow-500/20 text-yellow-400',
+                    '困难': 'bg-red-500/20 text-red-400'
+                };
+                var diffClass = diffColors[q.difficulty] || 'bg-gray-500/20 text-gray-400';
+
+                var html = '';
+                html += '<div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 sm:p-6">';
+                html += '  <div class="flex flex-wrap items-center gap-2 mb-4">';
+                html += '    <span class="text-sm font-semibold text-purple-400">第 ' + (index + 1) + ' 题</span>';
+                html += '    <span class="px-2 py-0.5 rounded-full text-xs font-medium ' + diffClass + '">' + q.difficulty + '</span>';
+                html += '    <span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded-full text-xs">' + q.knowledge + '</span>';
+                html += '    <span class="px-2 py-0.5 bg-white/5 text-gray-500 rounded-full text-xs">' + q.year + ' ' + q.province + '</span>';
+                html += '  </div>';
+                html += '  <div class="text-gray-100 leading-relaxed mb-5 text-[15px]">' + q.text + '</div>';
+
+                if (q.type === '选择题' && q.options && q.options.length > 0) {
+                    html += '<div class="space-y-2">';
+                    q.options.forEach(function(opt) {
+                        var letter = opt.charAt(0);
+                        html += '<label class="flex items-center gap-3 p-3 bg-white/[0.03] border border-white/5 rounded-xl cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all">';
+                        html += '  <input type="radio" name="q' + q.id + '" value="' + letter + '" onchange="updateProgress()">';
+                        html += '  <span class="text-gray-200 text-sm">' + opt + '</span>';
+                        html += '</label>';
+                    });
+                    html += '</div>';
+                } else {
+                    html += '<input type="text" name="q' + q.id + '" placeholder="请输入答案..." oninput="updateProgress()" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all text-sm">';
+                }
+
+                html += '</div>';
+                container.innerHTML += html;
+            });
+        }
+
+        function updateProgress() {
+            if (!examData) return;
+            var total = examData.questions.length;
+            var answered = 0;
+
+            examData.questions.forEach(function(q) {
+                var radio = document.querySelector('input[name="q' + q.id + '"]:checked');
+                var textInput = document.querySelector('input[name="q' + q.id + '"][type="text"]');
+                if ((radio && radio.value) || (textInput && textInput.value.trim())) {
+                    answered++;
+                }
+            });
+
+            var pct = total > 0 ? Math.round(answered / total * 100) : 0;
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressText').textContent = answered + '/' + total;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(function() {
+                var elapsed = Math.floor((Date.now() - startTime) / 1000);
+                var minutes = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                var seconds = String(elapsed % 60).padStart(2, '0');
+                document.getElementById('timer').textContent = minutes + ':' + seconds;
+            }, 1000);
+        }
+
+        function submitExam() {
+            if (!examData) return;
+
+            var unanswered = 0;
+            var answers = {};
+            examData.questions.forEach(function(q) {
+                var radio = document.querySelector('input[name="q' + q.id + '"]:checked');
+                var textInput = document.querySelector('input[name="q' + q.id + '"][type="text"]');
+                if (radio) {
+                    answers[q.id] = radio.value;
+                } else if (textInput) {
+                    answers[q.id] = textInput.value;
+                }
+                if (!answers[q.id] || !answers[q.id].trim()) {
+                    unanswered++;
+                }
+            });
+
+            if (unanswered > 0) {
+                if (!confirm('还有 ' + unanswered + ' 道题未作答，确定提交吗？')) {
+                    return;
+                }
+            }
+
+            clearInterval(timerInterval);
+            var submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+
+            fetch('/api/submit-exam', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ answers: answers })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(result) {
+                localStorage.setItem('examResult', JSON.stringify(result));
+                window.location.href = '/result';
+            })
+            .catch(function() {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交答卷';
+                alert('提交失败，请重试');
+            });
+        }
+
+        function resetExam() {
+            if (timerInterval) clearInterval(timerInterval);
+            examData = null;
+            document.getElementById('configPanel').classList.remove('hidden');
+            document.getElementById('examPanel').classList.add('hidden');
+            document.getElementById('questionsContainer').innerHTML = '';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = '0/0';
+            document.getElementById('timer').textContent = '00:00';
+            var submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交答卷';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initExam();
+        });
+    </script>
+</body>
+</html>

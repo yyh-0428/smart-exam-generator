@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>挑战模式 - 智能高考组卷网</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        input[type="radio"] {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        input[type="radio"]:checked {
+            border-color: #8b5cf6;
+            background: #8b5cf6;
+            box-shadow: inset 0 0 0 3px rgba(15, 15, 20, 1);
+        }
+        input[type="radio"]:hover {
+            border-color: rgba(139, 92, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                智能高考组卷网
+            </a>
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="text-white font-medium">挑战</a>
+                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-4xl mx-auto">
+
+        <!-- Lobby Section -->
+        <div id="lobbySection">
+            <div class="text-center mb-10">
+                <h1 class="text-3xl sm:text-4xl font-bold mb-3">
+                    <span class="bg-gradient-to-r from-amber-400 to-red-400 bg-clip-text text-transparent">挑战模式</span>
+                </h1>
+                <p class="text-gray-400">创建或加入挑战，与好友一决高下</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
+                <!-- Create Challenge -->
+                <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">创建挑战</h3>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">选择学科</label>
+                        <select id="createSubject" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all appearance-none cursor-pointer">
+                            <option value="数学" class="bg-gray-900">数学</option>
+                            <option value="物理" class="bg-gray-900">物理</option>
+                            <option value="化学" class="bg-gray-900">化学</option>
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">题目数量</label>
+                        <select id="createCount" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all appearance-none cursor-pointer">
+                            <option value="5" class="bg-gray-900">5 题</option>
+                            <option value="10" class="bg-gray-900" selected>10 题</option>
+                            <option value="15" class="bg-gray-900">15 题</option>
+                            <option value="20" class="bg-gray-900">20 题</option>
+                        </select>
+                    </div>
+                    <button onclick="createChallenge()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-red-600 rounded-xl text-lg font-semibold hover:shadow-2xl hover:shadow-red-500/25 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
+                        创建挑战
+                    </button>
+                </div>
+
+                <!-- Join Challenge -->
+                <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">加入挑战</h3>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">输入挑战码</label>
+                        <input type="text" id="joinCode" maxlength="6" placeholder="例如: ABC123"
+                            class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all text-sm uppercase tracking-widest text-center font-mono">
+                    </div>
+                    <button onclick="joinChallenge()" class="w-full py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl text-lg font-semibold hover:shadow-2xl hover:shadow-purple-500/25 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0">
+                        加入挑战
+                    </button>
+                </div>
+            </div>
+
+            <!-- Share Code Display (after creating) -->
+            <div id="shareSection" class="hidden mt-8 max-w-2xl mx-auto">
+                <div class="bg-gradient-to-br from-amber-500/10 to-red-500/10 border border-amber-500/20 rounded-2xl p-6 text-center">
+                    <p class="text-gray-300 mb-2">挑战已创建！分享以下挑战码给好友：</p>
+                    <div class="text-4xl font-bold font-mono tracking-[0.3em] text-amber-400 my-4" id="shareCode"></div>
+                    <p class="text-gray-500 text-sm mb-4">或分享此链接：</p>
+                    <div class="bg-white/5 rounded-xl px-4 py-2 text-sm text-gray-300 font-mono break-all" id="shareLink"></div>
+                    <button onclick="copyShareLink()" class="mt-4 px-6 py-2 bg-white/10 rounded-lg text-sm text-gray-200 hover:bg-white/20 transition-all">
+                        复制链接
+                    </button>
+                    <button onclick="startChallengeFromCreate()" class="mt-4 ml-2 px-6 py-2 bg-gradient-to-r from-amber-500 to-red-600 rounded-lg text-sm font-semibold hover:shadow-lg transition-all">
+                        开始答题
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam Section -->
+        <div id="examSection" class="hidden">
+            <!-- Exam Header -->
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <h2 class="text-lg font-semibold text-white" id="examSubject">-</h2>
+                        <span class="text-sm text-gray-400" id="examCount">-</span>
+                        <span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 rounded-full text-xs font-medium" id="challengeCodeTag"></span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="text-sm text-gray-400 font-mono" id="timer">00:00</span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-gray-500">答题进度</span>
+                        <span class="text-xs text-gray-400" id="progressText">0/0</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-white/5 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-amber-500 to-red-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Container -->
+            <div id="questionsContainer" class="space-y-4"></div>
+
+            <!-- Submit Footer -->
+            <div class="mt-8 flex justify-center">
+                <button onclick="submitChallenge()" id="submitBtn" class="px-10 py-3 bg-gradient-to-r from-amber-500 to-red-600 rounded-xl text-white font-semibold hover:shadow-2xl hover:shadow-red-500/25 transition-all duration-300">
+                    提交答卷
+                </button>
+            </div>
+        </div>
+
+        <!-- Leaderboard Section -->
+        <div id="leaderboardSection" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-bold mb-2">
+                    <span class="bg-gradient-to-r from-amber-400 to-red-400 bg-clip-text text-transparent">挑战排行榜</span>
+                </h2>
+                <p class="text-gray-400" id="resultSummary"></p>
+            </div>
+
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden max-w-2xl mx-auto">
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-white/10">
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">排名</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-400 uppercase tracking-wider">用户</th>
+                                <th class="px-6 py-4 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">得分</th>
+                                <th class="px-6 py-4 text-right text-xs font-medium text-gray-400 uppercase tracking-wider">用时</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody"></tbody>
+                    </table>
+                </div>
+                <div id="leaderboardEmpty" class="hidden p-8 text-center text-gray-500">
+                    暂无记录
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-center gap-3">
+                <button onclick="refreshLeaderboard()" class="px-6 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm">
+                    刷新排行榜
+                </button>
+                <button onclick="backToLobby()" class="px-6 py-2.5 bg-white/5 border border-white/10 rounded-xl text-gray-300 hover:bg-white/10 transition-all text-sm">
+                    返回
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        var challengeData = null;
+        var challengeId = null;
+        var startTime = 0;
+        var timerInterval = null;
+
+        // Check URL for challenge ID
+        (function() {
+            var path = window.location.pathname;
+            var match = path.match(/\/challenge\/(\d+)/);
+            if (match) {
+                challengeId = parseInt(match[1]);
+                loadChallengeById(challengeId);
+            }
+        })();
+
+        function loadChallengeById(id) {
+            fetch('/api/challenge/' + id + '/status')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+                    // Join this challenge
+                    joinByCode(data.code);
+                })
+                .catch(function() {
+                    alert('加载挑战失败');
+                });
+        }
+
+        function createChallenge() {
+            var subject = document.getElementById('createSubject').value;
+            var numQuestions = document.getElementById('createCount').value;
+
+            fetch('/api/challenge/create', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subject: subject, num_questions: numQuestions })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                challengeData = data;
+                challengeId = data.challenge_id;
+
+                // Show share section
+                document.getElementById('shareCode').textContent = data.code;
+                document.getElementById('shareLink').textContent = window.location.origin + '/challenge/' + data.challenge_id;
+                document.getElementById('shareSection').classList.remove('hidden');
+            })
+            .catch(function() {
+                alert('创建失败，请重试');
+            });
+        }
+
+        function copyShareLink() {
+            var link = document.getElementById('shareLink').textContent;
+            navigator.clipboard.writeText(link).then(function() {
+                alert('链接已复制到剪贴板');
+            });
+        }
+
+        function startChallengeFromCreate() {
+            if (!challengeData) return;
+            startExam(challengeData);
+        }
+
+        function joinChallenge() {
+            var code = document.getElementById('joinCode').value.trim();
+            if (!code) {
+                alert('请输入挑战码');
+                return;
+            }
+            joinByCode(code);
+        }
+
+        function joinByCode(code) {
+            fetch('/api/challenge/join', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                challengeData = data;
+                challengeId = data.challenge_id;
+                startExam(data);
+            })
+            .catch(function() {
+                alert('加入失败，请重试');
+            });
+        }
+
+        function startExam(data) {
+            document.getElementById('lobbySection').classList.add('hidden');
+            document.getElementById('examSection').classList.remove('hidden');
+            document.getElementById('leaderboardSection').classList.add('hidden');
+
+            var subjectNames = { '数学': '数学', '物理': '物理', '化学': '化学' };
+            document.getElementById('examSubject').textContent = subjectNames[data.subject] || data.subject;
+            document.getElementById('examCount').textContent = data.questions.length + ' 道题';
+            document.getElementById('challengeCodeTag').textContent = '挑战码: ' + data.code;
+
+            renderQuestions(data.questions);
+            startTimer();
+            updateProgress();
+        }
+
+        function renderQuestions(questions) {
+            var container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            questions.forEach(function(q, index) {
+                var diffColors = {
+                    '简单': 'bg-green-500/20 text-green-400',
+                    '中等': 'bg-yellow-500/20 text-yellow-400',
+                    '困难': 'bg-red-500/20 text-red-400'
+                };
+                var diffClass = diffColors[q.difficulty] || 'bg-gray-500/20 text-gray-400';
+
+                var html = '';
+                html += '<div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 sm:p-6">';
+                html += '  <div class="flex flex-wrap items-center gap-2 mb-4">';
+                html += '    <span class="text-sm font-semibold text-amber-400">第 ' + (index + 1) + ' 题</span>';
+                html += '    <span class="px-2 py-0.5 rounded-full text-xs font-medium ' + diffClass + '">' + q.difficulty + '</span>';
+                html += '    <span class="px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded-full text-xs">' + q.knowledge + '</span>';
+                html += '    <span class="px-2 py-0.5 bg-white/5 text-gray-500 rounded-full text-xs">' + q.year + ' ' + q.province + '</span>';
+                html += '  </div>';
+                html += '  <div class="text-gray-100 leading-relaxed mb-5 text-[15px]">' + q.text + '</div>';
+
+                if (q.type === '选择题' && q.options && q.options.length > 0) {
+                    html += '<div class="space-y-2">';
+                    q.options.forEach(function(opt) {
+                        var letter = opt.charAt(0);
+                        html += '<label class="flex items-center gap-3 p-3 bg-white/[0.03] border border-white/5 rounded-xl cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all">';
+                        html += '  <input type="radio" name="q' + q.id + '" value="' + letter + '" onchange="updateProgress()">';
+                        html += '  <span class="text-gray-200 text-sm">' + opt + '</span>';
+                        html += '</label>';
+                    });
+                    html += '</div>';
+                } else {
+                    html += '<input type="text" name="q' + q.id + '" placeholder="请输入答案..." oninput="updateProgress()" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none transition-all text-sm">';
+                }
+
+                html += '</div>';
+                container.innerHTML += html;
+            });
+        }
+
+        function updateProgress() {
+            if (!challengeData) return;
+            var questions = challengeData.questions;
+            var total = questions.length;
+            var answered = 0;
+
+            questions.forEach(function(q) {
+                var radio = document.querySelector('input[name="q' + q.id + '"]:checked');
+                var textInput = document.querySelector('input[name="q' + q.id + '"][type="text"]');
+                if ((radio && radio.value) || (textInput && textInput.value.trim())) {
+                    answered++;
+                }
+            });
+
+            var pct = total > 0 ? Math.round(answered / total * 100) : 0;
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressText').textContent = answered + '/' + total;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            timerInterval = setInterval(function() {
+                var elapsed = Math.floor((Date.now() - startTime) / 1000);
+                var minutes = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                var seconds = String(elapsed % 60).padStart(2, '0');
+                document.getElementById('timer').textContent = minutes + ':' + seconds;
+            }, 1000);
+        }
+
+        function submitChallenge() {
+            if (!challengeData || !challengeId) return;
+
+            var unanswered = 0;
+            var answers = {};
+            challengeData.questions.forEach(function(q) {
+                var radio = document.querySelector('input[name="q' + q.id + '"]:checked');
+                var textInput = document.querySelector('input[name="q' + q.id + '"][type="text"]');
+                if (radio) {
+                    answers[q.id] = radio.value;
+                } else if (textInput) {
+                    answers[q.id] = textInput.value;
+                }
+                if (!answers[q.id] || !answers[q.id].trim()) {
+                    unanswered++;
+                }
+            });
+
+            if (unanswered > 0) {
+                if (!confirm('还有 ' + unanswered + ' 道题未作答，确定提交吗？')) {
+                    return;
+                }
+            }
+
+            clearInterval(timerInterval);
+            var timeSpent = Math.floor((Date.now() - startTime) / 1000);
+
+            var submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '提交中...';
+
+            fetch('/api/challenge/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    challenge_id: challengeId,
+                    answers: answers,
+                    time_spent: timeSpent
+                })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(result) {
+                if (result.error) {
+                    alert(result.error);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '提交答卷';
+                    return;
+                }
+                document.getElementById('resultSummary').textContent =
+                    '你的得分: ' + result.score + '/' + result.total +
+                    ' (' + result.percentage + '%)  用时: ' + formatTime(result.time_spent);
+                showLeaderboard();
+            })
+            .catch(function() {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交答卷';
+                alert('提交失败，请重试');
+            });
+        }
+
+        function showLeaderboard() {
+            document.getElementById('examSection').classList.add('hidden');
+            document.getElementById('lobbySection').classList.add('hidden');
+            document.getElementById('leaderboardSection').classList.remove('hidden');
+            refreshLeaderboard();
+        }
+
+        function refreshLeaderboard() {
+            if (!challengeId) return;
+
+            fetch('/api/challenge/' + challengeId + '/leaderboard')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    var tbody = document.getElementById('leaderboardBody');
+                    var emptyDiv = document.getElementById('leaderboardEmpty');
+                    tbody.innerHTML = '';
+
+                    if (!data.leaderboard || data.leaderboard.length === 0) {
+                        emptyDiv.classList.remove('hidden');
+                        return;
+                    }
+                    emptyDiv.classList.add('hidden');
+
+                    var trophyIcons = { 1: '&#129351;', 2: '&#129352;', 3: '&#129353;' };
+
+                    data.leaderboard.forEach(function(entry) {
+                        var tr = document.createElement('tr');
+                        tr.className = 'border-b border-white/5' + (entry.is_current_user ? ' bg-purple-500/10' : '');
+
+                        var rankDisplay = entry.rank <= 3
+                            ? '<span class="text-lg">' + trophyIcons[entry.rank] + '</span>'
+                            : '<span class="text-gray-400">' + entry.rank + '</span>';
+
+                        var userDisplay = entry.username
+                            + (entry.is_current_user ? ' <span class="text-xs text-purple-400">(你)</span>' : '');
+
+                        tr.innerHTML =
+                            '<td class="px-6 py-4 text-center">' + rankDisplay + '</td>' +
+                            '<td class="px-6 py-4 text-sm text-gray-200">' + userDisplay + '</td>' +
+                            '<td class="px-6 py-4 text-right text-sm font-semibold text-amber-400">' + entry.score + '/' + entry.total + '</td>' +
+                            '<td class="px-6 py-4 text-right text-sm text-gray-400 font-mono">' + formatTime(entry.time_spent) + '</td>';
+
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(function() {});
+        }
+
+        function formatTime(seconds) {
+            var m = Math.floor(seconds / 60);
+            var s = seconds % 60;
+            return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        }
+
+        function backToLobby() {
+            if (timerInterval) clearInterval(timerInterval);
+            challengeData = null;
+            challengeId = null;
+            document.getElementById('lobbySection').classList.remove('hidden');
+            document.getElementById('examSection').classList.add('hidden');
+            document.getElementById('leaderboardSection').classList.add('hidden');
+            document.getElementById('shareSection').classList.add('hidden');
+            document.getElementById('questionsContainer').innerHTML = '';
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = '0/0';
+            document.getElementById('timer').textContent = '00:00';
+            var submitBtn = document.getElementById('submitBtn');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = '提交答卷';
+            }
+        }
+    </script>
+</body>
+</html>

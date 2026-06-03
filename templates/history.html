@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习记录 - 智能高考组卷网</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                智能高考组卷网
+            </a>
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/challenge" class="text-gray-400 hover:text-white transition-colors duration-200">挑战</a>
+                <a href="/history" class="text-white font-medium">记录</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">
+                <span class="bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">学习记录</span>
+            </h1>
+            <p class="text-gray-400">成绩追踪 · 知识分析 · 精准提升</p>
+        </div>
+
+        <!-- Overview Stats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent" id="totalExams">0</div>
+                <div class="text-gray-500 text-xs mt-1.5">考试次数</div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent" id="avgScore">0%</div>
+                <div class="text-gray-500 text-xs mt-1.5">平均正确率</div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-green-400 to-emerald-400 bg-clip-text text-transparent" id="bestScore">0%</div>
+                <div class="text-gray-500 text-xs mt-1.5">最高正确率</div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 text-center">
+                <div class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent" id="totalWrong">0</div>
+                <div class="text-gray-500 text-xs mt-1.5">累计错题</div>
+            </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    成绩趋势
+                </h2>
+                <div class="relative" style="height: 280px;">
+                    <canvas id="scoreTrendChart"></canvas>
+                </div>
+            </div>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    知识点分析
+                </h2>
+                <div class="relative" style="height: 280px;">
+                    <canvas id="knowledgeRadar"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wrong Stats -->
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6" id="wrongStatsSection">
+            <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
+                <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                高频错误知识点
+            </h2>
+            <div id="wrongStats" class="space-y-3"></div>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 mb-6" id="suggestionsSection">
+            <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
+                <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                学习建议
+            </h2>
+            <div id="suggestions" class="space-y-3"></div>
+        </div>
+
+        <!-- Exam Records -->
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+            <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
+                <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                考试记录
+            </h2>
+            <div id="recordList" class="space-y-3"></div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900/50 border-t border-white/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center">
+            <p class="text-gray-500 text-sm">持续练习，精准提升，高考加油！</p>
+        </div>
+    </footer>
+
+    <script>
+        var historyData = [];
+        var knowledgeStats = {};
+
+        // Set Chart.js dark defaults
+        Chart.defaults.color = '#6b7280';
+        Chart.defaults.borderColor = 'rgba(255,255,255,0.05)';
+
+        function getGrade(pct) {
+            if (pct >= 90) return { text: '优秀', cls: 'bg-green-500/20 text-green-400' };
+            if (pct >= 75) return { text: '良好', cls: 'bg-blue-500/20 text-blue-400' };
+            if (pct >= 60) return { text: '及格', cls: 'bg-yellow-500/20 text-yellow-400' };
+            return { text: '加油', cls: 'bg-red-500/20 text-red-400' };
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            var d = new Date(dateStr);
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            var h = String(d.getHours()).padStart(2, '0');
+            var min = String(d.getMinutes()).padStart(2, '0');
+            return y + '-' + m + '-' + day + ' ' + h + ':' + min;
+        }
+
+        function renderOverview() {
+            var total = historyData.length;
+            document.getElementById('totalExams').textContent = total;
+
+            if (total === 0) return;
+
+            var avgPct = (historyData.reduce(function(s, r) { return s + r.percentage; }, 0) / total).toFixed(1);
+            var bestPct = Math.max.apply(null, historyData.map(function(r) { return r.percentage; })).toFixed(1);
+            var totalWrong = historyData.reduce(function(s, r) { return s + (r.wrong_questions ? r.wrong_questions.length : 0); }, 0);
+
+            document.getElementById('avgScore').textContent = avgPct + '%';
+            document.getElementById('bestScore').textContent = bestPct + '%';
+            document.getElementById('totalWrong').textContent = totalWrong;
+        }
+
+        function renderScoreTrend() {
+            var ctx = document.getElementById('scoreTrendChart').getContext('2d');
+            var sorted = historyData.slice().reverse();
+            var labels = sorted.map(function(r, i) { return '第' + (i + 1) + '次'; });
+            var data = sorted.map(function(r) { return r.percentage; });
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '正确率 (%)',
+                        data: data,
+                        borderColor: '#8b5cf6',
+                        backgroundColor: function(context) {
+                            var chart = context.chart;
+                            var ctx2 = chart.ctx;
+                            var area = chart.chartArea;
+                            if (!area) return 'rgba(139, 92, 246, 0.1)';
+                            var gradient = ctx2.createLinearGradient(0, area.top, 0, area.bottom);
+                            gradient.addColorStop(0, 'rgba(139, 92, 246, 0.3)');
+                            gradient.addColorStop(1, 'rgba(139, 92, 246, 0.0)');
+                            return gradient;
+                        },
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#8b5cf6',
+                        pointBorderColor: '#1f1f2e',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: { color: '#6b7280', font: { size: 11 } }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: 'rgba(255,255,255,0.03)' },
+                            ticks: { color: '#6b7280', callback: function(v) { return v + '%'; }, font: { size: 11 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 15, 25, 0.9)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            titleColor: '#e5e7eb',
+                            bodyColor: '#9ca3af',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) { return '正确率: ' + context.parsed.y + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderKnowledgeRadar() {
+            var ctx = document.getElementById('knowledgeRadar').getContext('2d');
+            var wrongByKP = knowledgeStats.wrong_by_kp || {};
+            var totalByKP = knowledgeStats.total_by_kp || {};
+
+            var allKPs = {};
+            var key;
+            for (key in wrongByKP) allKPs[key] = true;
+            for (key in totalByKP) allKPs[key] = true;
+            var kpKeys = Object.keys(allKPs);
+
+            if (kpKeys.length === 0) {
+                var wrapper = document.getElementById('knowledgeRadar').parentElement;
+                wrapper.innerHTML = '<div class="flex items-center justify-center h-full text-gray-600 text-sm">暂无知识点数据</div>';
+                return;
+            }
+
+            var labels = [];
+            var mastery = [];
+            kpKeys.forEach(function(kp) {
+                labels.push(kp);
+                var total = totalByKP[kp] || 1;
+                var wrong = wrongByKP[kp] || 0;
+                var pct = Math.max(0, Math.round((1 - wrong / total) * 100));
+                mastery.push(pct);
+            });
+
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '掌握程度 (%)',
+                        data: mastery,
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                        pointBackgroundColor: '#8b5cf6',
+                        pointBorderColor: '#1f1f2e',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                stepSize: 20,
+                                color: '#6b7280',
+                                backdropColor: 'transparent',
+                                font: { size: 10 }
+                            },
+                            grid: { color: 'rgba(255,255,255,0.06)' },
+                            angleLines: { color: 'rgba(255,255,255,0.06)' },
+                            pointLabels: { color: '#9ca3af', font: { size: 11 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 15, 25, 0.9)',
+                            borderColor: 'rgba(255,255,255,0.1)',
+                            borderWidth: 1,
+                            titleColor: '#e5e7eb',
+                            bodyColor: '#9ca3af',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) { return '掌握程度: ' + context.parsed.r + '%'; }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderWrongStats() {
+            var container = document.getElementById('wrongStats');
+            var wrongByKP = knowledgeStats.wrong_by_kp || {};
+            var entries = [];
+            for (var k in wrongByKP) {
+                entries.push([k, wrongByKP[k]]);
+            }
+            entries.sort(function(a, b) { return b[1] - a[1]; });
+
+            if (entries.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-gray-600 text-sm">暂无错题数据</div>';
+                return;
+            }
+
+            var maxCount = entries[0][1];
+            container.innerHTML = entries.map(function(entry) {
+                var kp = entry[0];
+                var count = entry[1];
+                var pct = Math.round(count / maxCount * 100);
+                return '<div class="flex items-center gap-3">' +
+                    '<span class="text-sm text-gray-300 min-w-[80px] sm:min-w-[120px] truncate">' + kp + '</span>' +
+                    '<div class="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">' +
+                    '  <div class="h-full rounded-full bg-gradient-to-r from-red-500 to-orange-500 transition-all duration-700" style="width: ' + pct + '%"></div>' +
+                    '</div>' +
+                    '<span class="text-xs text-gray-500 min-w-[40px] text-right">' + count + ' 次</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderSuggestions() {
+            var container = document.getElementById('suggestions');
+            var total = historyData.length;
+
+            if (total === 0) {
+                container.innerHTML = '<div class="p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl text-sm text-blue-300">暂无考试记录，快去做一套试卷吧！</div>';
+                return;
+            }
+
+            var suggestions = [];
+            var avgPct = historyData.reduce(function(s, r) { return s + r.percentage; }, 0) / total;
+            var wrongByKP = knowledgeStats.wrong_by_kp || {};
+            var weakEntries = [];
+            for (var k in wrongByKP) { weakEntries.push([k, wrongByKP[k]]); }
+            weakEntries.sort(function(a, b) { return b[1] - a[1]; });
+            var weakKPs = weakEntries.slice(0, 3);
+
+            if (avgPct < 60) {
+                suggestions.push('平均正确率偏低，建议回归基础知识点，先从简单题目开始巩固');
+            } else if (avgPct < 80) {
+                suggestions.push('基础尚可，建议针对薄弱知识点进行专项训练，注意审题细节');
+            } else {
+                suggestions.push('平均正确率优秀！可以挑战更高难度的题目，保持做题手感');
+            }
+
+            if (weakKPs.length > 0) {
+                var names = weakKPs.map(function(e) { return e[0]; }).join('、');
+                suggestions.push('以下知识点错误较多，建议重点复习：' + names);
+            }
+
+            var recent = historyData.slice(0, 3);
+            if (recent.length >= 3) {
+                var trend = recent[0].percentage - recent[2].percentage;
+                if (trend > 10) {
+                    suggestions.push('近期成绩呈上升趋势，继续保持！');
+                } else if (trend < -10) {
+                    suggestions.push('近期成绩有所下滑，建议调整学习节奏，及时查漏补缺');
+                }
+            }
+
+            if (total >= 5) {
+                suggestions.push('建议定期回顾错题本，反复练习高频错误知识点');
+            }
+
+            container.innerHTML = suggestions.map(function(s) {
+                return '<div class="flex items-start gap-3 p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">' +
+                    '<svg class="w-4 h-4 text-blue-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' +
+                    '<span class="text-blue-300 text-sm leading-relaxed">' + s + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderRecords() {
+            var container = document.getElementById('recordList');
+
+            if (historyData.length === 0) {
+                container.innerHTML =
+                    '<div class="text-center py-12">' +
+                    '<div class="text-4xl mb-3">📝</div>' +
+                    '<p class="text-gray-500 mb-3">暂无考试记录</p>' +
+                    '<a href="/exam" class="text-purple-400 hover:text-purple-300 text-sm font-medium transition-colors">去生成试卷 →</a>' +
+                    '</div>';
+                return;
+            }
+
+            container.innerHTML = historyData.map(function(record, idx) {
+                var grade = getGrade(record.percentage);
+                var wrongCount = record.wrong_questions ? record.wrong_questions.length : 0;
+                return '<div class="bg-white/[0.03] border border-white/5 rounded-xl overflow-hidden">' +
+                    '<div class="flex items-center justify-between p-4 cursor-pointer hover:bg-white/[0.03] transition-all" onclick="toggleRecord(' + idx + ')">' +
+                    '  <div class="flex flex-wrap items-center gap-3">' +
+                    '    <span class="text-xs text-gray-500 min-w-[120px]">' + formatDate(record.created_at) + '</span>' +
+                    '    <span class="px-2 py-0.5 bg-purple-500/20 text-purple-400 rounded-full text-xs font-medium">' + record.subject + '</span>' +
+                    '    <span class="text-sm font-medium text-white">' + record.score + '/' + record.total + '</span>' +
+                    '    <span class="px-2 py-0.5 rounded-full text-xs font-medium ' + grade.cls + '">' + grade.text + ' ' + record.percentage + '%</span>' +
+                    '  </div>' +
+                    '  <svg id="record-icon-' + idx + '" class="w-5 h-5 text-gray-600 transition-transform duration-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>' +
+                    '</div>' +
+                    '<div id="record-detail-' + idx + '" class="hidden px-4 pb-4">' +
+                    renderRecordWrongQuestions(record.wrong_questions) +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderRecordWrongQuestions(wrongQuestions) {
+            if (!wrongQuestions || wrongQuestions.length === 0) {
+                return '<div class="text-center py-4 text-green-400 text-sm">全部答对，太棒了！</div>';
+            }
+            return wrongQuestions.map(function(item, i) {
+                var q = item.question || {};
+                return '<div class="bg-red-500/5 border border-red-500/10 rounded-lg p-4 mb-2 last:mb-0">' +
+                    '<div class="text-sm text-gray-200 leading-relaxed mb-3"><span class="text-red-400 font-medium">错题 ' + (i + 1) + '：</span>' + (q.text || '题目信息缺失') + '</div>' +
+                    '<div class="flex flex-wrap gap-4 mb-2 text-sm">' +
+                    '<span><span class="text-gray-500">你的答案：</span><span class="text-red-400">' + (item.user_answer || '未作答') + '</span></span>' +
+                    '<span><span class="text-gray-500">正确答案：</span><span class="text-green-400">' + (item.correct_answer || '-') + '</span></span>' +
+                    '</div>' +
+                    (q.analysis ? '<div class="mt-2 p-3 bg-white/[0.03] rounded-lg"><p class="text-xs text-gray-400"><span class="text-gray-300 font-medium">解析：</span>' + q.analysis + '</p></div>' : '') +
+                    '</div>';
+            }).join('');
+        }
+
+        function toggleRecord(idx) {
+            var detail = document.getElementById('record-detail-' + idx);
+            var icon = document.getElementById('record-icon-' + idx);
+            detail.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+        }
+
+        async function init() {
+            try {
+                var historyRes = await fetch('/api/history');
+                var statsRes = await fetch('/api/knowledge-stats');
+                historyData = await historyRes.json();
+                knowledgeStats = await statsRes.json();
+            } catch (e) {
+                historyData = [];
+                knowledgeStats = {};
+            }
+
+            renderOverview();
+            renderScoreTrend();
+            renderKnowledgeRadar();
+            renderWrongStats();
+            renderSuggestions();
+            renderRecords();
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习路径 - 智能高考组卷网</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .progress-ring-circle {
+            transition: stroke-dashoffset 1s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        .animate-delay-1 { animation-delay: 0.1s; }
+        .animate-delay-2 { animation-delay: 0.2s; }
+        .animate-delay-3 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen font-sans antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-gray-950/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="/" class="text-lg font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                智能高考组卷网
+            </a>
+            <div class="flex gap-6 text-sm">
+                <a href="/" class="text-gray-400 hover:text-white transition-colors duration-200">首页</a>
+                <a href="/exam" class="text-gray-400 hover:text-white transition-colors duration-200">考试</a>
+                <a href="/history" class="text-gray-400 hover:text-white transition-colors duration-200">记录</a>
+                <a href="/learning-path" class="text-white font-medium">学习路径</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16 px-4 sm:px-6 max-w-6xl mx-auto">
+
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-3">
+                <span class="bg-gradient-to-r from-emerald-400 to-blue-400 bg-clip-text text-transparent">自适应学习路径</span>
+            </h1>
+            <p class="text-gray-400">精准分析薄弱环节，智能规划学习路线</p>
+        </div>
+
+        <!-- Loading state -->
+        <div id="loadingState" class="text-center py-20">
+            <div class="inline-block w-8 h-8 border-2 border-blue-400/30 border-t-blue-400 rounded-full animate-spin"></div>
+            <p class="text-gray-500 mt-4 text-sm">正在分析你的学习数据...</p>
+        </div>
+
+        <!-- Content (hidden until loaded) -->
+        <div id="mainContent" class="hidden space-y-8">
+
+            <!-- Recommendation Card -->
+            <section class="animate-fade-in-up">
+                <div class="bg-gradient-to-br from-blue-500/10 to-purple-500/10 border border-blue-500/20 rounded-2xl p-6 sm:p-8">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex-1">
+                            <h2 class="text-lg font-semibold text-white flex items-center gap-2 mb-2">
+                                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                                AI 推荐练习
+                            </h2>
+                            <p id="recReason" class="text-gray-400 text-sm leading-relaxed mb-3"></p>
+                            <div id="recDetails" class="flex flex-wrap gap-3 text-xs"></div>
+                        </div>
+                        <a id="recStartBtn" href="/exam" class="flex-shrink-0 px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-400 hover:to-purple-400 text-white font-medium rounded-xl transition-all duration-200 shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 text-sm">
+                            开始练习
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mastery Overview -->
+            <section class="animate-fade-in-up animate-delay-1">
+                <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    知识点掌握度
+                </h2>
+                <div id="masteryGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+                <div id="masteryEmpty" class="hidden text-center py-12 bg-white/5 border border-white/10 rounded-2xl">
+                    <p class="text-gray-500 text-sm">暂无知识点数据，请先完成几套试卷</p>
+                    <a href="/exam" class="inline-block mt-3 text-purple-400 hover:text-purple-300 text-sm font-medium">去考试</a>
+                </div>
+            </section>
+
+            <!-- Priority Study List -->
+            <section class="animate-fade-in-up animate-delay-2">
+                <h2 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    优先复习列表
+                </h2>
+                <div id="priorityList" class="space-y-3"></div>
+            </section>
+
+            <!-- Study Plan Timeline -->
+            <section class="animate-fade-in-up animate-delay-3">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Milestones -->
+                    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                        <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            学习里程碑
+                        </h2>
+                        <div id="milestones" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Tips -->
+                    <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                        <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            个性化建议
+                        </h2>
+                        <div id="tips" class="space-y-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Study Summary -->
+            <section class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                <h2 class="text-base font-semibold text-white mb-5 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    学习概览
+                </h2>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="summaryStats"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900/50 border-t border-white/5">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 text-center">
+            <p class="text-gray-500 text-sm">精准分析，高效提升，高考加油！</p>
+        </div>
+    </footer>
+
+    <script>
+    (function() {
+        var masteryData = {};
+        var planData = {};
+        var recData = {};
+
+        function getMasteryColor(m) {
+            if (m >= 80) return { stroke: '#34d399', text: 'text-emerald-400', bg: 'bg-emerald-500/20', label: '掌握' };
+            if (m >= 50) return { stroke: '#fbbf24', text: 'text-yellow-400', bg: 'bg-yellow-500/20', label: '学习中' };
+            return { stroke: '#f87171', text: 'text-red-400', bg: 'bg-red-500/20', label: '薄弱' };
+        }
+
+        function getTrendIcon(trend) {
+            if (trend === 'up') return '<svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>';
+            if (trend === 'down') return '<svg class="w-3.5 h-3.5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>';
+            return '<svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14"></path></svg>';
+        }
+
+        function renderProgressRing(mastery, size, strokeWidth) {
+            var radius = (size - strokeWidth) / 2;
+            var circumference = 2 * Math.PI * radius;
+            var offset = circumference - (mastery / 100) * circumference;
+            var color = getMasteryColor(mastery);
+
+            return '<svg width="' + size + '" height="' + size + '" class="transform -rotate-90">' +
+                '<circle cx="' + (size / 2) + '" cy="' + (size / 2) + '" r="' + radius + '" ' +
+                'stroke="rgba(255,255,255,0.06)" stroke-width="' + strokeWidth + '" fill="none" />' +
+                '<circle cx="' + (size / 2) + '" cy="' + (size / 2) + '" r="' + radius + '" ' +
+                'stroke="' + color.stroke + '" stroke-width="' + strokeWidth + '" fill="none" ' +
+                'stroke-linecap="round" class="progress-ring-circle" ' +
+                'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + offset + '" />' +
+                '</svg>';
+        }
+
+        function renderMasteryGrid() {
+            var container = document.getElementById('masteryGrid');
+            var empty = document.getElementById('masteryEmpty');
+            var entries = [];
+
+            for (var kp in masteryData) {
+                var d = masteryData[kp];
+                if (d.mastery < 0) continue; // Skip unknown
+                entries.push({ kp: kp, data: d });
+            }
+
+            if (entries.length === 0) {
+                container.classList.add('hidden');
+                empty.classList.remove('hidden');
+                return;
+            }
+
+            // Sort: weakest first
+            entries.sort(function(a, b) { return a.data.mastery - b.data.mastery; });
+
+            container.innerHTML = entries.map(function(entry) {
+                var kp = entry.kp;
+                var d = entry.data;
+                var color = getMasteryColor(d.mastery);
+
+                return '<div class="bg-white/[0.03] border border-white/5 rounded-xl p-4 hover:bg-white/[0.06] transition-all duration-200">' +
+                    '<div class="flex items-center gap-3">' +
+                    '  <div class="relative flex-shrink-0">' +
+                    renderProgressRing(d.mastery, 56, 4) +
+                    '    <div class="absolute inset-0 flex items-center justify-center">' +
+                    '      <span class="text-xs font-bold ' + color.text + '">' + d.mastery + '</span>' +
+                    '    </div>' +
+                    '  </div>' +
+                    '  <div class="min-w-0 flex-1">' +
+                    '    <div class="flex items-center gap-1.5">' +
+                    '      <span class="text-sm font-medium text-white truncate">' + kp + '</span>' +
+                    getTrendIcon(d.trend) +
+                    '    </div>' +
+                    '    <div class="text-xs text-gray-500 mt-1">' +
+                    '      <span>' + d.total + ' 次练习</span>' +
+                    (d.wrong > 0 ? ' <span class="text-red-400/70">| ' + d.wrong + ' 次错误</span>' : '') +
+                    '    </div>' +
+                    '  </div>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderPriorityList() {
+            var container = document.getElementById('priorityList');
+            var points = planData.priority_points || [];
+
+            if (points.length === 0) {
+                container.innerHTML = '<div class="bg-white/[0.03] border border-white/5 rounded-xl p-8 text-center text-gray-500 text-sm">暂无需要优先复习的知识点</div>';
+                return;
+            }
+
+            // Only show weak or moderate points
+            var filtered = points.filter(function(p) { return p.mastery < 80; });
+            if (filtered.length === 0) filtered = points.slice(0, 5);
+
+            container.innerHTML = filtered.slice(0, 8).map(function(p, idx) {
+                var color = getMasteryColor(p.mastery);
+                var effort = p.mastery < 30 ? '高' : p.mastery < 50 ? '中' : '低';
+                var effortCls = p.mastery < 30 ? 'bg-red-500/20 text-red-400' : p.mastery < 50 ? 'bg-yellow-500/20 text-yellow-400' : 'bg-emerald-500/20 text-emerald-400';
+                var target = p.mastery < 50 ? 70 : 85;
+
+                return '<div class="bg-white/[0.03] border border-white/5 rounded-xl p-4 hover:bg-white/[0.06] transition-all duration-200">' +
+                    '<div class="flex items-center justify-between gap-3">' +
+                    '  <div class="flex items-center gap-3 min-w-0 flex-1">' +
+                    '    <span class="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-white/5 text-xs font-bold text-gray-400">' + (idx + 1) + '</span>' +
+                    '    <div class="min-w-0">' +
+                    '      <div class="text-sm font-medium text-white truncate">' + p.knowledge_point + '</div>' +
+                    '      <div class="flex items-center gap-2 mt-1 text-xs">' +
+                    '        <span class="' + color.text + '">' + p.mastery + '%</span>' +
+                    '        <svg class="w-3 h-3 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>' +
+                    '        <span class="text-gray-400">目标 ' + target + '%</span>' +
+                    '        <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ' + effortCls + '">' + effort + '难度</span>' +
+                    '      </div>' +
+                    '    </div>' +
+                    '  </div>' +
+                    '  <a href="/exam?subject=' + encodeURIComponent(recData.subject || '数学') + '&mode=weakness&focus=' + encodeURIComponent(p.knowledge_point) + '" ' +
+                    '     class="flex-shrink-0 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-xs text-gray-300 hover:text-white transition-all duration-200">' +
+                    '    开始练习' +
+                    '  </a>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderMilestones() {
+            var container = document.getElementById('milestones');
+            var milestones = planData.milestones || [];
+
+            if (milestones.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm">暂无里程碑数据</div>';
+                return;
+            }
+
+            container.innerHTML = milestones.map(function(m, idx) {
+                var isLast = idx === milestones.length - 1;
+                return '<div class="flex gap-4">' +
+                    '  <div class="flex flex-col items-center">' +
+                    '    <div class="w-8 h-8 rounded-full bg-purple-500/20 border border-purple-500/30 flex items-center justify-center flex-shrink-0">' +
+                    '      <span class="text-xs font-bold text-purple-400">' + m.week + '</span>' +
+                    '    </div>' +
+                    (isLast ? '' : '    <div class="w-px flex-1 bg-white/5 mt-1"></div>') +
+                    '  </div>' +
+                    '  <div class="pb-6">' +
+                    '    <div class="text-xs text-gray-500 mb-1">第 ' + m.week + ' 周</div>' +
+                    '    <div class="text-sm text-gray-200">' + m.goal + '</div>' +
+                    '    <div class="text-xs text-gray-500 mt-1">目标掌握度: ' + m.target_mastery + '%</div>' +
+                    '  </div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderTips() {
+            var container = document.getElementById('tips');
+            var tips = planData.tips || [];
+
+            if (tips.length === 0) {
+                container.innerHTML = '<div class="text-center py-8 text-gray-500 text-sm">暂无建议</div>';
+                return;
+            }
+
+            container.innerHTML = tips.map(function(tip) {
+                return '<div class="flex items-start gap-3 p-3 bg-yellow-500/5 border border-yellow-500/10 rounded-lg">' +
+                    '<svg class="w-4 h-4 text-yellow-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>' +
+                    '<span class="text-yellow-200/80 text-sm leading-relaxed">' + tip + '</span>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderRecommendation() {
+            document.getElementById('recReason').textContent = recData.reason || '';
+
+            var details = '';
+            if (recData.subject) {
+                details += '<span class="px-2 py-1 bg-blue-500/20 text-blue-400 rounded-full">' + recData.subject + '</span>';
+            }
+            if (recData.mode) {
+                var modeNames = { balanced: '均衡', adaptive: '自适应', weakness: '弱项专练', random: '随机' };
+                details += '<span class="px-2 py-1 bg-purple-500/20 text-purple-400 rounded-full">' + (modeNames[recData.mode] || recData.mode) + '</span>';
+            }
+            if (recData.num_questions) {
+                details += '<span class="px-2 py-1 bg-white/5 text-gray-400 rounded-full">' + recData.num_questions + ' 题</span>';
+            }
+            if (recData.difficulty && recData.difficulty !== '全部') {
+                details += '<span class="px-2 py-1 bg-white/5 text-gray-400 rounded-full">' + recData.difficulty + '</span>';
+            }
+            document.getElementById('recDetails').innerHTML = details;
+
+            // Build start URL
+            var params = [];
+            if (recData.subject) params.push('subject=' + encodeURIComponent(recData.subject));
+            if (recData.mode) params.push('mode=' + recData.mode);
+            if (recData.num_questions) params.push('num=' + recData.num_questions);
+            if (recData.difficulty) params.push('difficulty=' + encodeURIComponent(recData.difficulty));
+            var url = '/exam' + (params.length ? '?' + params.join('&') : '');
+            document.getElementById('recStartBtn').href = url;
+        }
+
+        function renderSummary() {
+            var container = document.getElementById('summaryStats');
+            var points = planData.priority_points || [];
+            var weakCount = points.filter(function(p) { return p.mastery < 60; }).length;
+            var goodCount = points.filter(function(p) { return p.mastery >= 80; }).length;
+            var totalKP = points.length;
+
+            container.innerHTML =
+                '<div class="bg-white/[0.03] border border-white/5 rounded-xl p-4 text-center">' +
+                '  <div class="text-2xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">' + totalKP + '</div>' +
+                '  <div class="text-gray-500 text-xs mt-1">知识点总数</div>' +
+                '</div>' +
+                '<div class="bg-white/[0.03] border border-white/5 rounded-xl p-4 text-center">' +
+                '  <div class="text-2xl font-bold bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent">' + goodCount + '</div>' +
+                '  <div class="text-gray-500 text-xs mt-1">已掌握</div>' +
+                '</div>' +
+                '<div class="bg-white/[0.03] border border-white/5 rounded-xl p-4 text-center">' +
+                '  <div class="text-2xl font-bold bg-gradient-to-r from-red-400 to-orange-400 bg-clip-text text-transparent">' + weakCount + '</div>' +
+                '  <div class="text-gray-500 text-xs mt-1">需加强</div>' +
+                '</div>' +
+                '<div class="bg-white/[0.03] border border-white/5 rounded-xl p-4 text-center">' +
+                '  <div class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">' + (planData.estimated_days || 0) + '</div>' +
+                '  <div class="text-gray-500 text-xs mt-1">预计天数</div>' +
+                '</div>';
+        }
+
+        async function init() {
+            try {
+                var [masteryRes, planRes, recRes] = await Promise.all([
+                    fetch('/api/mastery'),
+                    fetch('/api/learning-path'),
+                    fetch('/api/recommendation')
+                ]);
+
+                if (masteryRes.status === 401 || planRes.status === 401 || recRes.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                masteryData = await masteryRes.json();
+                planData = await planRes.json();
+                recData = await recRes.json();
+            } catch (e) {
+                masteryData = {};
+                planData = {};
+                recData = {};
+            }
+
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('mainContent').classList.remove('hidden');
+
+            renderRecommendation();
+            renderMasteryGrid();
+            renderPriorityList();
+            renderMilestones();
+            renderTips();
+            renderSummary();
+        }
+
+        init();
+    })();
+    </script>
+</body>
+</html>
